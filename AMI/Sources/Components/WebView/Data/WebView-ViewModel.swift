@@ -67,6 +67,7 @@ extension SwiftUIWebView {
             userScripts = initialUserScripts
             self.allowsBackForwardNavigationGestures = allowsBackForwardNavigationGestures
 
+            super.init()
             // These properties are weak properties: use static shared instances by default
             // to avoid immediate release.
 
