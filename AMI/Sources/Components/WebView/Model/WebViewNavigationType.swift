@@ -31,6 +31,8 @@ enum WebViewNavigationType: Sendable {
     case downloadLink
     /// A special link as `mailto` or `tel` that should be intercepted and handled by the operating system.
     case specialLink(SpecialLinkType)
+    /// A link intercepted and modified (query parameter added for instance)
+    case interceptedLink(URL)
 }
 
 extension WebViewNavigationType: CustomStringConvertible {
