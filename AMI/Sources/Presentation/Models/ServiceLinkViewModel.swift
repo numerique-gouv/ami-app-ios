@@ -16,6 +16,7 @@ struct ServiceLinkViewModel {
     private let destinationUrl: URL
     private let dataStore: WKWebsiteDataStore
     private let sourceUrl: URL?
+    private let certificatePinning: CertificatePinningFeature?
     private let specialLinkHandler: any SpecialLinkProtocol
 
     let model: ServiceViewModel
@@ -23,18 +24,21 @@ struct ServiceLinkViewModel {
     init(destinationUrl: URL,
          dataStore: WKWebsiteDataStore,
          sourceUrl: URL? = nil,
+         certificatePinning: CertificatePinningFeature?,
          specialLinkHandler: any SpecialLinkProtocol,
          destinationViewDismissedAction: DismissedAction?) {
         self.destinationUrl = destinationUrl
         self.dataStore = dataStore
         self.sourceUrl = sourceUrl
+        self.certificatePinning = certificatePinning
         self.specialLinkHandler = specialLinkHandler
 
-        model = ServiceViewModel(rootUrl: destinationUrl,
-                                 websiteDataStore: dataStore,
-                                 refererUrl: sourceUrl,
-                                 specialLinkHandler: specialLinkHandler,
-                                 backToAmiViewAction: destinationViewDismissedAction)
+        model = ServiceView.ViewModel(rootUrl: destinationUrl,
+                                      certificatePinning: certificatePinning,
+                                      websiteDataStore: dataStore,
+                                      refererUrl: sourceUrl,
+                                      specialLinkHandler: specialLinkHandler,
+                                      backToHomeAction: destinationViewDismissedAction)
     }
 }
 
