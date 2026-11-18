@@ -11,11 +11,14 @@ import WebKit
 
 final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
+    let certificatePinning: CertificatePinningFeature?
     let specialLinkHandler: any SpecialLinkProtocol
     var promotedUrls: PromotedUrlsFeature?
 
-    init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL, certificatePinning: CertificatePinningFeature?,
+         specialLinkHandler: any SpecialLinkProtocol) {
         self.rootUrl = rootUrl
+        self.certificatePinning = certificatePinning
         self.specialLinkHandler = specialLinkHandler
     }
 
@@ -70,10 +73,30 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         case let .promotedUrl(appRoute):
             AppLog.service.error("\(AppLog.logHeader(self)) Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
             fatalError("Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
+        case let .otherDomain(domainUrl):
+            viewModel.selectedDestination = ServiceLinkViewModel(destinationUrl: domainUrl,
+                                                                 dataStore: webViewViewModel.configuration.websiteDataStore,
+                                                                 sourceUrl: webViewViewModel.webView?.url,
+                                                                 certificatePinning: nil,
+                                                                 specialLinkHandler: specialLinkHandler) { [weak viewModel] in
+                viewModel?.destinationLinkViewDismissed()
+            }
+            // Go back to previous page in originating webview.
+            Task { @MainActor in
+                webViewViewModel.goBack()
+            }
         default:
             // No special preparation needed for any destination.
             // Navigation to other domain URL is allowed in Service webview.
             break
         }
+    }
+
+    func evaluateAuthChallenge(challenge: URLAuthenticationChallenge, for host: String) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
+        guard let certificatePinning else {
+            return (.performDefaultHandling, nil)
+        }
+
+        return await certificatePinning.evaluate(challenge: challenge, for: host)
     }
 }
