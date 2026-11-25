@@ -22,6 +22,14 @@ enum DependencyContainer {
     /// The notification manager that forwards received notifications to a Notification Events Publisher.
     private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher)
     /// This common website DataStore will be injected in root views to be shared with all child webviews.
+    /// App-wide notification manager. Device registration runs over a
+    /// `ServerTrustURLSession`: pinned in preproduction, system default elsewhere.
+    static let notificationManager = {
+        let trustedUrlSession = ServerTrustURLSession(handler: certificatePinningFeature, configuration: .default)
+        return NotificationManager(registerDevice: RegisterDevice(trustedUrlSession: trustedUrlSession))
+    }()
+
+    // This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
 
     /// ViewModel used by `SwiftUIWebView` preview in Xcode.

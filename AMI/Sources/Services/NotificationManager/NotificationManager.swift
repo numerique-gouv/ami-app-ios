@@ -28,6 +28,10 @@ class NotificationManager: NSObject {
 
     required init(eventPublisher: any NotificationEventPublisher & Sendable) {
         self.eventPublisher = eventPublisher
+    private let registerDevice: RegisterDevice
+
+    required init(registerDevice: RegisterDevice) {
+        self.registerDevice = registerDevice
     }
 
     func setBaseUrl(_ url: URL) {
@@ -78,9 +82,9 @@ class NotificationManager: NSObject {
 
         /// Execute `registerDevice` task in background job.
         Task(priority: .background) {
-            await RegisterDevice().registerDevice(baseUrl: baseUrl,
-                                                  apnsToken: apnsToken,
-                                                  userAuthenticationToken: userAuthenticationToken)
+            await registerDevice.registerDevice(baseUrl: baseUrl,
+                                                apnsToken: apnsToken,
+                                                userAuthenticationToken: userAuthenticationToken)
         }
     }
 }
