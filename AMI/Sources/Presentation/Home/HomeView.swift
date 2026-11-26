@@ -10,6 +10,7 @@ import SwiftUI
 import WebKit
 
 struct HomeView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Bindable var viewModel: HomeViewModel
@@ -79,7 +80,10 @@ struct HomeView: View {
                 switch newPhase {
                 case .active:
                     Task {
-                        // Application did become active again. Relaunch websocket if necessary.
+                        // Application did become active again.
+                        // 1. Update Push notifications permission.
+                       await viewModel.updateNativeAppStatePushNotificationEnabled()
+                        // 2. Relaunch websocket if necessary.
                         await viewModel.emitRegenerateWebSocketEvent()
                     }
                 case .inactive, .background:

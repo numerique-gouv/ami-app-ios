@@ -220,6 +220,15 @@ class HomeViewModel: NSObject {
         }
     }
 
+    func updateNativeAppStatePushNotificationEnabled() async {
+        let pushNotificationEnabled = await NotificationStatus.isEnabled()
+        do {
+            try await webViewViewModel.webView?.evaluateJavaScript(HomeNativeAppStateScripts.javascriptToUpdatePushNotificationEnabled(pushNotificationEnabled))
+        } catch {
+            AppLog.viewModel.notice("\(AppLog.logHeader(self)) Error updating NativeAppAppState `pushNotificationEnabled`: \(error)")
+        }
+    }
+
     // MARK: - View models builders
 
     /// Builds the view model for the notifications settings panel.
