@@ -61,11 +61,14 @@ struct HomeView: View {
             .toolbar {
                 toolbarBackButton
             }
-            .sheet(isPresented: $viewModel.showSettings) {
-                SettingsView(viewModel: viewModel.makeSettingsViewModel())
+            .sheet(isPresented: $viewModel.isPresentingSettings) {
+                SettingsView(viewModel: viewModel.makeNotificationsSettingsViewViewModel())
             }
-            .sheet(isPresented: $viewModel.isPresentingOnboardingView) {
-                OnboardingView(viewModel: viewModel.makeOnboardingViewModel())
+            .customDialog(isPresented: $viewModel.isPresentingNotificationsActivationDialog) {
+                HomeActivateNotificationsDialog(
+                    confirmAction: { viewModel.confirmActivateNotificationsDialog() },
+                    cancelAction: { viewModel.cancelActivateNotificationsDialog() }
+                )
             }
             .navigationTitle(AMIL10n.amiTitle)
             .navigationBarHidden(true)

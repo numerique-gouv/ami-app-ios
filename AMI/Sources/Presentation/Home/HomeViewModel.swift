@@ -28,8 +28,8 @@ class HomeViewModel: NSObject {
     // MARK: - States
 
     /// Flags observed by View to update its state
-    var showSettings = false
-    var isPresentingOnboardingView = false
+    var isPresentingSettings = false
+    var isPresentingNotificationsActivationDialog = false
     var selectedDestination: ServiceLinkViewModel?
     // Temporarily display back button when on OIDC page.
     var showBackButton = false
@@ -73,6 +73,12 @@ class HomeViewModel: NSObject {
             // It can't be called directly from `init`.
             let nativeInfosScript = await HomeNativeInfosScripts()
             webViewViewModel.addUserScripts(userScripts: nativeInfosScript)
+
+            // Inject script presenting application state (like Push Notifications activation) to web application.
+            let nativeAppStateScript = await HomeNativeAppStateScripts()
+            webViewViewModel.addUserScripts(userScripts: nativeAppStateScript)
+
+            modelIsFullyConfigured = true
 
             // Load initial page now that viewModel is fully ready.
             loadInitialPage()
@@ -244,6 +250,16 @@ class HomeViewModel: NSObject {
             webViewViewModel.webView?.load(URLRequest(url: notificationPageUrl))
         }
     }
+
+    /// Dismiss the Notifications activation dialog and presents the Settings sheet.
+    func confirmActivateNotificationsDialog() {
+        isPresentingNotificationsActivationDialog = false
+        isPresentingSettings = true
+    }
+
+    /// Dismiss the Notifications activation dialog.
+    func cancelActivateNotificationsDialog() {
+        isPresentingNotificationsActivationDialog = false
 
     // MARK: - WebSocket
 
