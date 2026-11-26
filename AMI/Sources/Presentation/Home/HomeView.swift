@@ -81,7 +81,7 @@ struct HomeView: View {
                 case .active:
                     Task {
                         // Application did become active again.
-                        // 1. Update Push notifications permission.
+                        // 1. Update NativeAppState variable `pushNotificationEnabled` when coming back from iOS settings.
                        await viewModel.updateNativeAppStatePushNotificationEnabled()
                         // 2. Relaunch websocket if necessary.
                         await viewModel.emitRegenerateWebSocketEvent()
