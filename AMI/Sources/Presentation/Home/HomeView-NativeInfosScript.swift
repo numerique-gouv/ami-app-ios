@@ -7,7 +7,6 @@
 //
 
 import Foundation
-import SwiftUI
 import WebKit
 
 class HomeNativeInfosScripts {
@@ -85,15 +84,8 @@ class HomeNativeInfosScripts {
     }
 }
 
-// Encodable capability is only used here.
-extension PromotedAliases: Encodable {}
-
 extension HomeNativeInfosScripts: WebViewUserScripts {
     func userScriptEmittedMessage(_ message: WKScriptMessage, for viewModel: SwiftUIWebView.ViewModel) {
-        switch Script(rawValue: message.name) {
-        case .getNativeInfos, .none:
-            // Ignore unknown script message names
-            break
-        }
+        // This script emits no messages.
     }
 }
