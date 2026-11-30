@@ -62,10 +62,15 @@ class HomeViewModel: NSObject {
         userScripts.userLoggedOutAction = { [weak self] in self?.userLogoutActions() }
         userScripts.webappIsReadyAction = { [weak self] in self?.webappIsReadyAction() }
 
+        // Install webSocket regenerate event script.
+        webViewViewModel.addUserScripts(userScripts: HomeWebSocketScripts())
+
         // Set NotificationManager base URL to register the device to AMI backend to allow Push Notifications.
         setNotificationManagerBaseUrl(rootUrl)
 
         Task { @MainActor in
+            // `HomeNativeInfosScripts` needs to await for deviceID value.
+            // It can't be called directly from `init`.
             let nativeInfosScript = await HomeNativeInfosScripts()
             webViewViewModel.addUserScripts(userScripts: nativeInfosScript)
 
@@ -237,6 +242,17 @@ class HomeViewModel: NSObject {
             backToAmiViewAction()
             // Go to Notifications screen.
             webViewViewModel.webView?.load(URLRequest(url: notificationPageUrl))
+        }
+    }
+
+    // MARK: - WebSocket
+
+    /// Emit javascript event `ami:regenerate-websocket` to inform webview websocket should be regenerated.
+    func emitRegenerateWebSocketEvent() async {
+        do {
+            try await webViewViewModel.webView?.evaluateJavaScript(HomeWebSocketScripts.javascriptToEmitRegenerateEvent())
+        } catch {
+            AppLog.viewModel.notice("\(AppLog.logHeader(self)) Error sending javascript event `ami:regenerate-websocket`: \(error)")
         }
     }
 
