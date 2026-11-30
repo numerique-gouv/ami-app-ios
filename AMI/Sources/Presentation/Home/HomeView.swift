@@ -11,6 +11,7 @@ import WebKit
 
 struct HomeView: View {
     @Environment(\.dismiss) var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @Bindable var viewModel: HomeViewModel
 
     init(viewModel: HomeViewModel) {
@@ -80,6 +81,19 @@ struct HomeView: View {
             .navigationBarHidden(true)
             .navigationDestination(item: $viewModel.selectedDestination) { destination in
                 ServiceView(viewModel: destination.model)
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                switch newPhase {
+                case .active:
+                    Task {
+                        // Application did become active again. Relaunch websocket if necessary.
+                        await viewModel.emitRegenerateWebSocketEvent()
+                    }
+                case .inactive, .background:
+                    break
+                @unknown default:
+                    break
+                }
             }
     }
 
