@@ -23,7 +23,7 @@ struct ServiceView: View {
     @ViewBuilder
     private var backButton: some View {
         Button {
-            viewModel.backToHomeAction?()
+            viewModel.backToAmiViewAction?()
         } label: {
             Label(AMIL10n.amiTitle, systemImage: "arrowtriangle.left.fill")
                 .bold()

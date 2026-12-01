@@ -233,7 +233,7 @@ class HomeViewModel: NSObject {
 
         Task { @MainActor in
             // Dismiss any Service view.
-            backToHomeViewAction()
+            backToAmiViewAction()
             // Go to Notifications screen.
             webViewViewModel.webView?.load(URLRequest(url: notificationPageUrl))
         }
@@ -287,7 +287,7 @@ class HomeViewModel: NSObject {
 
     /// The action to execute when the user comes back to this view.
     /// Used by WebViewNavigationhandler as action to call when dismissing the pushed view.
-    func backToHomeViewAction() {
+    func backToAmiViewAction() {
         AppLog.viewModel.log("\(AppLog.logHeader(self)) call")
         selectedDestination = nil
         // Tell HomeView to go back to last visited page.

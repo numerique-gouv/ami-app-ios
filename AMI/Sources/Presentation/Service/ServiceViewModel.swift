@@ -13,17 +13,17 @@ import WebKit
 @MainActor
 @Observable
 class ServiceViewModel: NSObject {
-    typealias BackToHomeAction = () -> Void
+    typealias BackToAmiViewAction = () -> Void
 
     let webViewViewModel: SwiftUIWebView.ViewModel
 
-    var backToHomeAction: BackToHomeAction?
+    var backToAmiViewAction: BackToAmiViewAction?
 
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          refererUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
-         backToHomeAction: BackToHomeAction?) {
+         backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
                                                              specialLinkHandler: specialLinkHandler)
@@ -37,7 +37,7 @@ class ServiceViewModel: NSObject {
                                                         refererUrl: refererUrl,
                                                         initialUserScripts: userScripts)
         self.webViewViewModel = webViewViewModel
-        self.backToHomeAction = backToHomeAction
+        self.backToAmiViewAction = backToAmiViewAction
 
         super.init()
 

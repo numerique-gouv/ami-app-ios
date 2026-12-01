@@ -34,7 +34,7 @@ struct ServiceLinkViewModel {
                                  websiteDataStore: dataStore,
                                  refererUrl: sourceUrl,
                                  specialLinkHandler: specialLinkHandler,
-                                 backToHomeAction: destinationViewDismissedAction)
+                                 backToAmiViewAction: destinationViewDismissedAction)
     }
 }
 
