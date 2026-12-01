@@ -38,9 +38,6 @@ struct ServiceView: View {
         webView
             // Hide Back button on Partner's view.
             .navigationBarBackButtonHidden(true)
-            .navigationDestination(item: $viewModel.selectedDestination) { destination in
-                ServiceView(viewModel: destination.model)
-            }
             .task(id: viewModel.webViewViewModel.rootUrl) {
                 // Load page now that all is ready.
                 viewModel.webViewViewModel.loadInitialPage()
