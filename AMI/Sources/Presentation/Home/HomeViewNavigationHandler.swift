@@ -73,7 +73,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
 
         // Special case of "about:blank" (used on FI impots.gouv.fr)
         if targetUrlHost == nil {
-            return .sameWebview
+            return .aboutBlank
         }
 
         // Special process for destination Url
@@ -83,6 +83,22 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         }
 
         return .sameWebview
+    }
+
+    /// The `WebViewNavigationPolicy` (.allow, .cancel, .download) associated to each navigation type for Home webview.
+    func policy(for navigationType: WebViewNavigationType) async -> WebViewNavigationPolicy {
+        switch navigationType {
+        case .sameWebview: .allow
+        case .promotedUrl: .cancel
+        #if IS_AMI_PRODUCTION
+            case .franceIdentiteApplication: .allow
+        #endif
+        case .oidcDomain: .allow
+        case .aboutBlank: .allow
+        case .otherDomain: .cancel
+        case .downloadLink: .download
+        case .specialLink: .cancel
+        }
     }
 
     /// Called before starting the navigation to destination.

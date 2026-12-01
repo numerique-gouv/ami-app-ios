@@ -19,8 +19,6 @@ class ServiceViewModel: NSObject {
 
     var backToHomeAction: BackToHomeAction?
 
-    var selectedDestination: ServiceLinkViewModel?
-
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          refererUrl: URL? = nil,
@@ -43,17 +41,7 @@ class ServiceViewModel: NSObject {
 
         super.init()
 
-        // Inject ServiceViewModel into ServiceViewNavigationHandler now that `self` is initialized.
-        navigationHandler.viewModel = self
-
-        self.webViewViewModel.navigateToNewWindowManager = self
-
         AppLog.viewModel.debug("\(AppLog.logHeader(self)) Init Service view model for url: \(rootUrl)")
-    }
-
-    func backToHomeViewAction() {
-        AppLog.viewModel.log("\(AppLog.logHeader(self)) call")
-        selectedDestination = nil
     }
 
     deinit {

@@ -13,7 +13,6 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
     let specialLinkHandler: any SpecialLinkProtocol
     weak var promotedUrls: PromotedUrlsFeature?
-    weak var viewModel: ServiceViewModel?
 
     init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
         self.rootUrl = rootUrl
@@ -49,30 +48,31 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         return .sameWebview
     }
 
+    /// The `WebViewNavigationPolicy` (.allow, .cancel, .download) associated to each navigation type for Service webview.
+    func policy(for navigationType: WebViewNavigationType) async -> WebViewNavigationPolicy {
+        switch navigationType {
+        case .sameWebview: .allow
+        case .promotedUrl: .cancel
+        #if IS_AMI_PRODUCTION
+            case .franceIdentiteApplication: .allow
+        #endif
+        case .oidcDomain: .allow
+        case .aboutBlank: .allow
+        case .otherDomain: .allow // Service webview is allowed to navigate to other domain.
+        case .downloadLink: .download
+        case .specialLink: .cancel
+        }
+    }
+
     /// Called before starting the navigation to destination.
     func prepareNavigation(to destination: WebViewNavigationType) {
-        guard let viewModel else {
-            return
-        }
-
-        let webViewViewModel = viewModel.webViewViewModel
-
         switch destination {
         case let .promotedUrl(appRoute):
             AppLog.service.error("\(AppLog.logHeader(self)) Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
             fatalError("Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
-        case let .otherDomain(domainUrl):
-            viewModel.selectedDestination = ServiceLinkViewModel(destinationUrl: domainUrl,
-                                                                 dataStore: webViewViewModel.configuration.websiteDataStore,
-                                                                 sourceUrl: webViewViewModel.webView?.url,
-                                                                 specialLinkHandler: specialLinkHandler) { [weak viewModel] in
-                viewModel?.backToHomeViewAction()
-            }
-            // Go back to previous page in originating webview.
-            Task { @MainActor in
-                webViewViewModel.goBack()
-            }
         default:
+            // No special preparation needed for any destination.
+            // Navigation to other domain URL is allowed in Service webview.
             break
         }
     }

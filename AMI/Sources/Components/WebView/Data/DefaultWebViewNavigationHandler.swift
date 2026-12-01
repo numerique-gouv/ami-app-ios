@@ -28,6 +28,11 @@ final class DefaultWebViewNavigationHandler: WebViewNavigationHandler {
         .sameWebview
     }
 
+    /// Always allow navigation for any destination.
+    func policy(for navigationType: WebViewNavigationType) async -> WebViewNavigationPolicy {
+        .allow
+    }
+
     /// Called before starting the navigation to destination.
     func prepareNavigation(to destination: WebViewNavigationType) {}
 }
