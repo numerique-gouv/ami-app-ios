@@ -12,7 +12,7 @@ import WebKit
 final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
     let specialLinkHandler: any SpecialLinkProtocol
-    weak var promotedUrls: PromotedUrlsFeature?
+    var promotedUrls: PromotedUrlsFeature?
 
     init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
         self.rootUrl = rootUrl
