@@ -21,8 +21,6 @@ class HomeUserScripts {
     enum Event: String {
         case userLoggedIn = "user_logged_in"
         case userLoggedOut = "user_logged_out"
-        case notificationPermissionRequested = "notification_permission_requested"
-        case notificationPermissionRemoved = "notification_permission_removed"
         case webappBridgeReady
         case showPushNotificationConsentDialog = "show_push_notification_consent_dialog"
     }
@@ -164,10 +162,6 @@ extension HomeUserScripts: WebViewUserScripts {
                 userLoggedInAction?()
             case .userLoggedOut:
                 userLoggedOutAction?()
-            case .notificationPermissionRequested:
-                NotificationStatus.requestPermission()
-            case .notificationPermissionRemoved:
-                NotificationStatus.openSettings()
             case .webappBridgeReady:
                 webappIsReadyAction?()
             case .showPushNotificationConsentDialog:
