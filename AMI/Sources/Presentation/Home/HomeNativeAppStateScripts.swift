@@ -11,6 +11,8 @@ import SwiftUI
 import WebKit
 
 class HomeNativeAppStateScripts {
+    private static let eventName = "ami:reload-push-notification-state"
+
     // Enumerate existing scripts
     enum Script: String {
         case getNativeAppState
@@ -46,8 +48,10 @@ class HomeNativeAppStateScripts {
             window.NativeAppState.isPushNotificationEnabled = function() {
                 return pushNotificationEnabled;
             };
+
             window.NativeAppState.setPushNotificationEnabled = function(v) {
                 pushNotificationEnabled = Boolean(v);
+                window.dispatchEvent(new Event('\(eventName)'));
             };
         })();
         console.log('NativeAppState initialized');
