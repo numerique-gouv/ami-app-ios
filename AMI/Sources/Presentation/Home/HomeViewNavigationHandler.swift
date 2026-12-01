@@ -73,7 +73,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
 
         // Special case of "about:blank" (used on FI impots.gouv.fr)
         if targetUrlHost == nil {
-            return .sameWebview
+            return .aboutBlank
         }
 
         // Special process for destination Url
