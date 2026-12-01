@@ -133,10 +133,6 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
                                                                  specialLinkHandler: specialLinkHandler) { [weak viewModel] in
                 viewModel?.backToHomeViewAction()
             }
-            // Go back to previous page in originating webview.
-            Task { @MainActor in
-                webViewViewModel.goBack()
-            }
         default:
             viewModel.showBackButton = false
         }
