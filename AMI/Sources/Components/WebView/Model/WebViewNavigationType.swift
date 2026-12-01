@@ -31,20 +31,21 @@ enum WebViewNavigationType: Sendable {
     case downloadLink
     /// A special link as `mailto` or `tel` that should be intercepted and handled by the operating system.
     case specialLink(SpecialLinkType)
+}
 
-    /// The `WKNavigationActionPolicy` (.allow, .cancel, .download) associated to each navigation type.
-    var navigationPoliciy: WKNavigationActionPolicy {
+extension WebViewNavigationType: CustomStringConvertible {
+    var description: String {
         switch self {
-        case .sameWebview: .allow
-        case .promotedUrl: .cancel
+        case .sameWebview: "sameWebView"
+        case let .promotedUrl(route): "promotedUrl(\"\(route)\")"
         #if IS_AMI_PRODUCTION
-            case .franceIdentiteApplication: .allow
+            case .franceIdentiteApplication: "franceIdentiteApplication"
         #endif
-        case .oidcDomain: .allow
-        case .aboutBlank: .allow
-        case .otherDomain: .cancel
-        case .downloadLink: .download
-        case .specialLink: .cancel
+        case let .oidcDomain(url): "oidcDomain(\"\(url)\")"
+        case .aboutBlank: "aboutBlank"
+        case let .otherDomain(url): "otherDomain(\"\(url)\")"
+        case .downloadLink: "downloadLink"
+        case let .specialLink(link): "specialLink(\"\(link)\")"
         }
     }
 }
