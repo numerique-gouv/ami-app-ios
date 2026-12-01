@@ -236,7 +236,9 @@ extension SwiftUIWebView.ViewModel: @MainActor WKNavigationDelegate {
 
         navigationHandler.prepareNavigation(to: navigationType)
 
-        if navigationType.navigationPoliciy == .allow {
+        let navigationPolicy = await navigationHandler.policy(for: navigationType)
+
+        if navigationPolicy == .allow {
             navigationState.navigationWillStart(navigationAction: navigationAction)
         } else if case let .specialLink(specialLink) = navigationType {
             do {
@@ -247,7 +249,12 @@ extension SwiftUIWebView.ViewModel: @MainActor WKNavigationDelegate {
             }
         }
 
-        return (navigationType.navigationPoliciy, preferences)
+        // Convert Domain navigation policy to WebKit navigation policy.
+        switch navigationPolicy {
+        case .allow: return (.allow, preferences)
+        case .cancel: return (.cancel, preferences)
+        case .download: return (.download, preferences)
+        }
     }
 
     func webView(_ webView: WKWebView,

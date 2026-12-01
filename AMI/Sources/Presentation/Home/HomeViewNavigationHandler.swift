@@ -85,6 +85,22 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         return .sameWebview
     }
 
+    /// The `WebViewNavigationPolicy` (.allow, .cancel, .download) associated to each navigation type for Home webview.
+    func policy(for navigationType: WebViewNavigationType) async -> WebViewNavigationPolicy {
+        switch navigationType {
+        case .sameWebview: .allow
+        case .promotedUrl: .cancel
+        #if IS_AMI_PRODUCTION
+            case .franceIdentiteApplication: .allow
+        #endif
+        case .oidcDomain: .allow
+        case .aboutBlank: .allow
+        case .otherDomain: .cancel
+        case .downloadLink: .download
+        case .specialLink: .cancel
+        }
+    }
+
     /// Called before starting the navigation to destination.
     @MainActor
     func prepareNavigation(to destination: WebViewNavigationType) {

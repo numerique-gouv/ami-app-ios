@@ -49,14 +49,24 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         return .sameWebview
     }
 
+    /// The `WebViewNavigationPolicy` (.allow, .cancel, .download) associated to each navigation type for Service webview.
+    func policy(for navigationType: WebViewNavigationType) async -> WebViewNavigationPolicy {
+        switch navigationType {
+        case .sameWebview: .allow
+        case .promotedUrl: .cancel
+        #if IS_AMI_PRODUCTION
+            case .franceIdentiteApplication: .allow
+        #endif
+        case .oidcDomain: .allow
+        case .aboutBlank: .allow
+        case .otherDomain: .allow // This decision is different than in Home webview.
+        case .downloadLink: .download
+        case .specialLink: .cancel
+        }
+    }
+
     /// Called before starting the navigation to destination.
     func prepareNavigation(to destination: WebViewNavigationType) {
-        guard let viewModel else {
-            return
-        }
-
-        let webViewViewModel = viewModel.webViewViewModel
-
         switch destination {
         case let .promotedUrl(appRoute):
             AppLog.service.error("\(AppLog.logHeader(self)) Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")

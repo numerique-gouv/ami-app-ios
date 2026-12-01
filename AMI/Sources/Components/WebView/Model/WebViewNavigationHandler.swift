@@ -28,6 +28,9 @@ protocol WebViewNavigationHandler: AnyObject {
     /// - Returns: the associated `WebViewNavigationType`
     func navigationType(for navigationAction: WKNavigationAction) async -> WebViewNavigationType
 
+    /// The `WebViewNavigationPolicy` (.allow, .cancel, .download) associated to each navigation type.
+    func policy(for navigationType: WebViewNavigationType) async -> WebViewNavigationPolicy
+
     /// Called before starting the navigation to destination.
     func prepareNavigation(to destination: WebViewNavigationType)
 }
