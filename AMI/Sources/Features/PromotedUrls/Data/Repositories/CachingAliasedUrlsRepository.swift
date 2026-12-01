@@ -11,7 +11,7 @@ import Foundation
 /// Caches the alias/URL catalog, combining the web page's catalog with
 /// the local `PromotedAliases` catalog. Entries with unknown aliases are
 /// dropped; each entity's destination is derived from the alias's route.
-actor CachingAliasedUrlsRepository {
+final actor CachingAliasedUrlsRepository {
     private let dataSource: any AliasedUrlsDataSource
     private var catalog: [AliasedUrl]?
 
