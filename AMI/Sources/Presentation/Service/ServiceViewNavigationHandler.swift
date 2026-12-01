@@ -71,18 +71,9 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         case let .promotedUrl(appRoute):
             AppLog.service.error("\(AppLog.logHeader(self)) Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
             fatalError("Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
-        case let .otherDomain(domainUrl):
-            viewModel.selectedDestination = ServiceLinkViewModel(destinationUrl: domainUrl,
-                                                                 dataStore: webViewViewModel.configuration.websiteDataStore,
-                                                                 sourceUrl: webViewViewModel.webView?.url,
-                                                                 specialLinkHandler: specialLinkHandler) { [weak viewModel] in
-                viewModel?.backToHomeViewAction()
-            }
-            // Go back to previous page in originating webview.
-            Task { @MainActor in
-                webViewViewModel.goBack()
-            }
         default:
+            // No special preparation needed for any destination.
+            // Navigation to other domain URL is allowed in Service webview.
             break
         }
     }
