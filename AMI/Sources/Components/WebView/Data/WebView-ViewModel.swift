@@ -68,10 +68,6 @@ extension SwiftUIWebView {
             self.allowsBackForwardNavigationGestures = allowsBackForwardNavigationGestures
 
             super.init()
-            // These properties are weak properties: use static shared instances by default
-            // to avoid immediate release.
-
-            super.init()
 
             // Initialize Downloader start and completion handlers,
             downloader.onDownloadStarted = downloadDidStart(_:)

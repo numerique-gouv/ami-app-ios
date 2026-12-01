@@ -38,10 +38,6 @@ class HomeViewModel: NSObject {
 
     private var lastOnboardingPresentationTime = Date.distantPast
 
-    /// Flag to know if we can load initial page when coming back to webview, to reset initial state.
-    /// Only used in `webViewReplacedAction` when we reset its state to Home state.
-    private var modelIsFullyConfigured = false
-
     // MARK: - Init
 
     init(rootUrl: URL,
@@ -69,15 +65,6 @@ class HomeViewModel: NSObject {
         navigationHandler.promotedUrls = promotedUrls
         navigationHandler.viewModel = self
 
-        webViewViewModel.webViewReplacedAction = { [weak self] _ in
-            guard let self,
-                  modelIsFullyConfigured else {
-                return
-            }
-
-            loadInitialPage()
-        }
-
         userScripts.userLoggedInAction = userLoginActions
         userScripts.userLoggedOutAction = userLogoutActions
         userScripts.webappIsReadyAction = webappIsReadyAction
@@ -88,7 +75,6 @@ class HomeViewModel: NSObject {
         Task { @MainActor in
             let nativeInfosScript = await HomeNativeInfosScripts()
             webViewViewModel.addUserScripts(userScripts: nativeInfosScript)
-            modelIsFullyConfigured = true
 
             // Load initial page now that viewModel is fully ready.
             loadInitialPage()
@@ -304,6 +290,8 @@ class HomeViewModel: NSObject {
     func backToHomeViewAction() {
         AppLog.viewModel.log("\(AppLog.logHeader(self)) call")
         selectedDestination = nil
+        // Tell HomeView to go back to last visited page.
+        webViewViewModel.goBackToLastVisitedPage()
     }
 }
 
