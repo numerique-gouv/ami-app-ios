@@ -58,7 +58,7 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         #endif
         case .oidcDomain: .allow
         case .aboutBlank: .allow
-        case .otherDomain: .allow // This decision is different than in Home webview.
+        case .otherDomain: .allow // Service webview is allowed to navigate to other domain.
         case .downloadLink: .download
         case .specialLink: .cancel
         }
