@@ -12,11 +12,15 @@ import WebKit
 final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
     let specialLinkHandler: any SpecialLinkProtocol
-    var promotedUrls: PromotedUrlsFeature?
+    // LeaveTrustZoneWarning feature
+    let leaveTrustZoneWarning: LeaveTrustZoneWarningFeature
 
-    init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL,
+         specialLinkHandler: any SpecialLinkProtocol,
+         leaveTrustZoneWarning: LeaveTrustZoneWarningFeature) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
+        self.leaveTrustZoneWarning = leaveTrustZoneWarning
     }
 
     /// Returns the navigation type decided from the navigation action.
@@ -75,5 +79,11 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
             // Navigation to other domain URL is allowed in Service webview.
             break
         }
+    }
+
+    func checkForLeaveTrustZoneWarning(for url: URL) async -> TrustZoneNavigationAction {
+        let isTrustZone = await leaveTrustZoneWarning.isTrustZone(for: url)
+        AppLog.viewModel.info("\(AppLog.logHeader(self)) is Trust zone: \(isTrustZone)")
+        return .allowToLeave
     }
 }
