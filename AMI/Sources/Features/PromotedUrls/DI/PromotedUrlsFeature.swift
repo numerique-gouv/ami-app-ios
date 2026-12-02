@@ -42,7 +42,7 @@ final class PromotedUrlsFeature {
     /// do real work once the page is fully loaded.
     init(catalogProvider: @escaping ClosureAliasedUrlsDataSource.CatalogProvider) {
         // Init AliasUrls repository.
-        let repository: any AliasedUrlsRepository =
+        let repository: any AliasedUrlsRepository & Sendable =
             AliasedUrlsDataModule.makeRepository(catalogProvider: catalogProvider)
 
         // Init AliasUrls fetcher.
