@@ -14,10 +14,15 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
     let specialLinkHandler: any SpecialLinkProtocol
     var promotedUrls: PromotedUrlsFeature?
     weak var viewModel: HomeViewModel?
+    // LeaveTrustZoneWarning feature
+    let leaveTrustZoneWarning: LeaveTrustZoneWarningFeature
 
-    init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL,
+         specialLinkHandler: any SpecialLinkProtocol,
+         leaveTrustZoneWarning: LeaveTrustZoneWarningFeature) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
+        self.leaveTrustZoneWarning = leaveTrustZoneWarning
     }
 
     /// Returns the navigation type decided from the navigation action.
@@ -130,11 +135,18 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             viewModel.selectedDestination = ServiceLinkViewModel(destinationUrl: domainUrl,
                                                                  dataStore: webViewViewModel.configuration.websiteDataStore,
                                                                  sourceUrl: webViewViewModel.webView?.url,
-                                                                 specialLinkHandler: specialLinkHandler) { [weak viewModel] in
+                                                                 specialLinkHandler: specialLinkHandler,
+                                                                 leaveTrustZoneWarning: leaveTrustZoneWarning) { [weak viewModel] in
                 viewModel?.backToAmiViewAction()
             }
         default:
             viewModel.showBackButton = false
         }
+    }
+
+    func checkForLeaveTrustZoneWarning(for url: URL) async -> TrustZoneNavigationAction {
+        let isTrustZone = await leaveTrustZoneWarning.isTrustZone(for: url)
+        AppLog.viewModel.info("\(AppLog.logHeader(self)) is Trust zone: \(isTrustZone)")
+        return .allowToLeave
     }
 }

@@ -33,4 +33,6 @@ protocol WebViewNavigationHandler: AnyObject {
 
     /// Called before starting the navigation to destination.
     func prepareNavigation(to destination: WebViewNavigationType)
+
+    func checkForLeaveTrustZoneWarning(for url: URL) async -> TrustZoneNavigationAction
 }

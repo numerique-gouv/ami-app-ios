@@ -16,17 +16,18 @@ class ServiceViewModel: NSObject {
     typealias BackToAmiViewAction = () -> Void
 
     let webViewViewModel: SwiftUIWebView.ViewModel
-
     var backToAmiViewAction: BackToAmiViewAction?
 
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          refererUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
+         leaveTrustZoneWarning: LeaveTrustZoneWarningFeature,
          backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
-                                                             specialLinkHandler: specialLinkHandler)
+                                                             specialLinkHandler: specialLinkHandler,
+                                                             leaveTrustZoneWarning: leaveTrustZoneWarning)
         let defaultNavigationState = DefaultWebViewNavigationState()
 
         let userScripts = ServiceViewUserScripts()

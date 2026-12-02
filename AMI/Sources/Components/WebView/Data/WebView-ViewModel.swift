@@ -236,6 +236,11 @@ extension SwiftUIWebView.ViewModel: @MainActor WKNavigationDelegate {
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction,
                  preferences: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
+        if [WKNavigationType.linkActivated, WKNavigationType.other].contains(navigationAction.navigationType),
+           let targetUrl = navigationAction.request.url {
+            let _ = await navigationHandler.checkForLeaveTrustZoneWarning(for: targetUrl)
+        }
+
         let navigationType = await navigationHandler.navigationType(for: navigationAction)
 
         navigationHandler.prepareNavigation(to: navigationType)
