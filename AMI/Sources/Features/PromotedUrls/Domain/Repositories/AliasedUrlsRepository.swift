@@ -13,7 +13,7 @@ import Foundation
 /// The web page supplies alias/URL pairs; this repository combines them
 /// with the local catalog (`PromotedAliases`) and produces entities whose
 /// `destination` reflects local policy (alias route eligibility).
-nonisolated protocol AliasedUrlsRepository: Sendable {
+nonisolated protocol AliasedUrlsRepository {
     /// Load the catalog of aliased urls from the data source (web page for instance).
     ///
     /// Pairs whose alias is not locally known are dropped. Each entity's

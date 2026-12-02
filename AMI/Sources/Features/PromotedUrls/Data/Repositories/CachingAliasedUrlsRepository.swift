@@ -13,7 +13,7 @@ import Foundation
 /// Combines the web page's alias/URL catalog with the local
 /// `PromotedAliases` catalog. Entries with unknown aliases are dropped;
 /// each entity's destination is derived from the alias's route.
-actor CachingAliasedUrlsRepository: AliasedUrlsRepository {
+final actor CachingAliasedUrlsRepository: AliasedUrlsRepository {
     private let dataSource: any AliasedUrlsDataSource
     private var catalog: [AliasedUrl]?
 

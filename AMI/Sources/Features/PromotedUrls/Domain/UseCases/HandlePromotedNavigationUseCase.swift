@@ -13,9 +13,9 @@ import Foundation
 /// Does not perform the navigation itself — returns an
 /// `AppRoute` for the presentation layer to execute.
 struct HandlePromotedNavigationUseCase: Sendable {
-    private let repository: any AliasedUrlsRepository
+    private let repository: any AliasedUrlsRepository & Sendable
 
-    init(repository: any AliasedUrlsRepository) {
+    init(repository: any AliasedUrlsRepository & Sendable) {
         self.repository = repository
     }
 
