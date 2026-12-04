@@ -15,8 +15,8 @@ class ReviewAppsListViewModel: NSObject {
     let rootUrl = Config.shared.BASE_URL // This root URL is always the same. No need to make it a parameter.
     let websiteDataStore: WKWebsiteDataStore
     let specialLinkHandler: any SpecialLinkProtocol
-    // LeaveTrustZoneWarning feature
-    let leaveTrustZoneWarning: LeaveTrustZoneWarningFeature
+    // TrustZone feature
+    let trustZoneGate: any TrustZoneGate
     let notificationManager: NotificationManager
     var reviewApps: [ReviewApp] = []
 
@@ -24,11 +24,11 @@ class ReviewAppsListViewModel: NSObject {
 
     init(websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
-         leaveTrustZoneWarning: LeaveTrustZoneWarningFeature,
+         trustZoneGate: any TrustZoneGate,
          notificationManager: NotificationManager) {
         self.websiteDataStore = websiteDataStore
         self.specialLinkHandler = specialLinkHandler
-        self.leaveTrustZoneWarning = leaveTrustZoneWarning
+        self.trustZoneGate = trustZoneGate
         self.notificationManager = notificationManager
         super.init()
 
@@ -41,7 +41,7 @@ class ReviewAppsListViewModel: NSObject {
         selectedReviewAppViewModel = HomeViewModel(rootUrl: reviewApp.url,
                                                    websiteDataStore: websiteDataStore,
                                                    specialLinkHandler: specialLinkHandler,
-                                                   leaveTrustZoneWarning: leaveTrustZoneWarning,
+                                                   trustZoneGate: trustZoneGate,
                                                    notificationManager: notificationManager)
     }
 

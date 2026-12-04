@@ -12,15 +12,16 @@ import WebKit
 final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
     let specialLinkHandler: any SpecialLinkProtocol
-    // LeaveTrustZoneWarning feature
-    let leaveTrustZoneWarning: LeaveTrustZoneWarningFeature
+    // TrustZone feature
+    let trustZoneGate: any TrustZoneGate
+    weak var viewModel: ServiceViewModel?
 
     init(rootUrl: URL,
          specialLinkHandler: any SpecialLinkProtocol,
-         leaveTrustZoneWarning: LeaveTrustZoneWarningFeature) {
+         trustZoneGate: any TrustZoneGate) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
-        self.leaveTrustZoneWarning = leaveTrustZoneWarning
+        self.trustZoneGate = trustZoneGate
     }
 
     /// Returns the navigation type decided from the navigation action.
