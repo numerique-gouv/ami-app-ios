@@ -21,6 +21,8 @@ protocol WebViewNavigationHandler: AnyObject {
     var promotedUrls: PromotedUrlsFeature? { get }
     /// The handler to detect and activate special links.
     var specialLinkHandler: any SpecialLinkProtocol { get }
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
+    var trustZoneGate: any TrustZoneGate { get }
 
     /// Returns the navigation type decided from the navigation action.
     ///
@@ -34,5 +36,5 @@ protocol WebViewNavigationHandler: AnyObject {
     /// Called before starting the navigation to destination.
     func prepareNavigation(to destination: WebViewNavigationType)
 
-    func checkForLeaveTrustZoneWarning(for url: URL) async -> TrustZoneNavigationAction
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState
 }
