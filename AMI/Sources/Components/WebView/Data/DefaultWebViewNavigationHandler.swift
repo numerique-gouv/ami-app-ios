@@ -16,11 +16,16 @@ final class DefaultWebViewNavigationHandler: WebViewNavigationHandler {
     var promotedUrls: PromotedUrlsFeature?
     /// The
     let specialLinkHandler: any SpecialLinkProtocol
+    let trustZoneGate: any TrustZoneGate
 
-    init(rootUrl: URL, promotedUrls: PromotedUrlsFeature? = nil, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL,
+         promotedUrls: PromotedUrlsFeature? = nil,
+         specialLinkHandler: any SpecialLinkProtocol,
+         trustZoneGate: any TrustZoneGate) {
         self.rootUrl = rootUrl
         self.promotedUrls = promotedUrls
         self.specialLinkHandler = specialLinkHandler
+        self.trustZoneGate = trustZoneGate
     }
 
     /// Always authorize navigation to any destination.

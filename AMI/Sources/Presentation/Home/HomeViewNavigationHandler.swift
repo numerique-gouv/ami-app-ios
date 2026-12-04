@@ -12,17 +12,16 @@ import WebKit
 final class HomeViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
     let specialLinkHandler: any SpecialLinkProtocol
+    let trustZoneGate: any TrustZoneGate
     weak var promotedUrls: PromotedUrlsFeature?
     weak var viewModel: HomeViewModel?
-    // LeaveTrustZoneWarning feature
-    let leaveTrustZoneWarning: LeaveTrustZoneWarningFeature
 
     init(rootUrl: URL,
          specialLinkHandler: any SpecialLinkProtocol,
-         leaveTrustZoneWarning: LeaveTrustZoneWarningFeature) {
+         trustZoneGate: any TrustZoneGate) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
-        self.leaveTrustZoneWarning = leaveTrustZoneWarning
+        self.trustZoneGate = trustZoneGate
     }
 
     /// Returns the navigation type decided from the navigation action.

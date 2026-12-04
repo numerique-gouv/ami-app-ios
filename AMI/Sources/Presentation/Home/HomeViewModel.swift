@@ -24,8 +24,12 @@ class HomeViewModel: NSObject {
     /// Dependencies received as parameters or built during initialisation.
     let notificationManager: NotificationManager
     let webViewViewModel: SwiftUIWebView.ViewModel
-    // PromotedUrls Feature
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     var promotedUrls: PromotedUrlsFeature?
+    /// The handler to detect and activate special links.
+    let specialLinkHandler: any SpecialLinkProtocol
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
+    let trustZoneGate: any TrustZoneGate
 
     // MARK: - States
 
@@ -43,11 +47,11 @@ class HomeViewModel: NSObject {
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
-         leaveTrustZoneWarning: LeaveTrustZoneWarningFeature,
+         trustZoneGate: any TrustZoneGate,
          notificationManager: NotificationManager) {
         let navigationHandler = HomeViewNavigationHandler(rootUrl: rootUrl,
                                                           specialLinkHandler: specialLinkHandler,
-                                                          leaveTrustZoneWarning: leaveTrustZoneWarning)
+                                                          trustZoneGate: trustZoneGate)
         let userScripts = HomeUserScripts()
         let webViewViewModel = SwiftUIWebView.ViewModel(rootUrl: rootUrl,
                                                         websiteDataStore: websiteDataStore,
@@ -56,6 +60,8 @@ class HomeViewModel: NSObject {
                                                         initialUserScripts: userScripts)
         self.webViewViewModel = webViewViewModel
         self.notificationManager = notificationManager
+        self.specialLinkHandler = specialLinkHandler
+        self.trustZoneGate = trustZoneGate
 
         super.init()
 
@@ -287,11 +293,25 @@ class HomeViewModel: NSObject {
         }
     }
 
+    func setTrustedServiceDestination(destinationUrl: URL) {
+        selectedDestination = ServiceLinkViewModel(destinationUrl: destinationUrl,
+                                                   dataStore: webViewViewModel.configuration.websiteDataStore,
+                                                   sourceUrl: webViewViewModel.webView?.url,
+                                                   specialLinkHandler: specialLinkHandler,
+                                                   trustZoneGate: trustZoneGate) { [weak self] in
+            self?.backToAmiViewAction()
+        }
+    }
+
+    private func resetTrustedServiceDestination() {
+        selectedDestination = nil
+    }
+
     /// The action to execute when the user comes back to this view.
     /// Used by WebViewNavigationhandler as action to call when dismissing the pushed view.
     func backToAmiViewAction() {
         AppLog.viewModel.log("\(AppLog.logHeader(self)) call")
-        selectedDestination = nil
+        resetTrustedServiceDestination()
         // Tell HomeView to go back to last visited page.
         webViewViewModel.goBackToLastVisitedPage()
     }
