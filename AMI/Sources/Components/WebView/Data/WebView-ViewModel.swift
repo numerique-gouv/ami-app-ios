@@ -161,6 +161,10 @@ extension SwiftUIWebView {
             loadUrl(url: rootUrl)
         }
 
+        func loadInExternalBrowser(url: URL) {
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
+
         @MainActor
         func goBackToLastVisitedPage() {
             guard let targetUrl = URL(string: "/#/back", relativeTo: rootUrl) else {
@@ -336,7 +340,7 @@ extension SwiftUIWebView.ViewModel: WKUIDelegate {
         case .newWebView:
             navigateToNewWindowManager.loadInNewWebView(url: destinationUrl)
         case .externalBrowser:
-            UIApplication.shared.open(destinationUrl, options: [:], completionHandler: nil)
+            loadInExternalBrowser(url: destinationUrl)
         }
 
         // Always return nil. The destination is already handled by one of the switch case.
