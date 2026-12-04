@@ -44,10 +44,14 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
             return .specialLink(specialLink)
         }
 
-        // Special process for destination Url
-        // If the destination url is outside the root domain, open as a Service in a dedicated webview.
+        // If the destination url is outside the root domain, classify it
+        // against the trust zone (.externalTrustedDomain / .externalUntrustedDomain).
         if !targetUrl.absoluteString.hasPrefix(rootUrl.absoluteString) {
-            return .otherDomain(targetUrl)
+            if await trustZoneGate.isTrusted(for: targetUrl) {
+                return .externalTrustedDomain(targetUrl)
+            } else {
+                return .externalUntrustedDomain(targetUrl)
+            }
         }
 
         return .sameWebview
@@ -63,7 +67,8 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         #endif
         case .oidcDomain: .allow
         case .aboutBlank: .allow
-        case .otherDomain: .allow // Service webview is allowed to navigate to other domain.
+        case .externalTrustedDomain: .allow // Service webview is allowed to navigate to other domain.
+        case .externalUntrustedDomain: .cancel // Block navigation to untrusted domain.
         case .downloadLink: .download
         case .specialLink: .cancel
         }
@@ -75,6 +80,8 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         case let .promotedUrl(appRoute):
             AppLog.service.error("\(AppLog.logHeader(self)) Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
             fatalError("Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
+        case let .externalUntrustedDomain(url):
+            viewModel?.webViewViewModel.loadInExternalBrowser(url: url)
         default:
             // No special preparation needed for any destination.
             // Navigation to other domain URL is allowed in Service webview.
@@ -82,9 +89,10 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         }
     }
 
-    func checkForLeaveTrustZoneWarning(for url: URL) async -> TrustZoneNavigationAction {
-        let isTrustZone = await leaveTrustZoneWarning.isTrustZone(for: url)
-        AppLog.viewModel.info("\(AppLog.logHeader(self)) is Trust zone: \(isTrustZone)")
-        return .allowToLeave
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        guard let viewModel else {
+            return .denied
+        }
+        return await viewModel.authorizeLeavingTrustZone()
     }
 }
