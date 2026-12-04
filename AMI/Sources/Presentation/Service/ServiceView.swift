@@ -42,6 +42,7 @@ struct ServiceView: View {
                 // Load page now that all is ready.
                 viewModel.webViewViewModel.loadInitialPage()
             }
+            .requestPermissionDialog(presenter: viewModel.requestPermissionPresenter)
     }
 }
 

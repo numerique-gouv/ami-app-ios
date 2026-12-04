@@ -16,6 +16,7 @@ class ServiceViewModel: NSObject {
     typealias BackToAmiViewAction = () -> Void
 
     let webViewViewModel: SwiftUIWebView.ViewModel
+    let requestPermissionPresenter = RequestPermissionPresenter()
     var backToAmiViewAction: BackToAmiViewAction?
 
     init(rootUrl: URL,
@@ -50,5 +51,13 @@ class ServiceViewModel: NSObject {
 
     deinit {
         AppLog.viewModel.debug("\(AppLog.logHeader(self)) deinit")
+    }
+
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
+                                                           title: AMIL10n.exitTrustZoneDialogTitle,
+                                                           message: AMIL10n.exitTrustZoneDialogMessage,
+                                                           allowButtonLabel: AMIL10n.commonContinue,
+                                                           declineButtonLabel: AMIL10n.commonCancel)
     }
 }

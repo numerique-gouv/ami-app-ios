@@ -12,6 +12,7 @@ common_cancel = "Cancel";
 common_error = "Error";
 common_close = "Close";
 common_back = "Back";
+common_continue = "Continue";
 
 // Settings
 settings_title = "Settings";
@@ -27,3 +28,7 @@ local_storage_authentication_prompt = "Reading sensitive data";
 error_system_is_unable_to_handle_link = "System doesn't handle link \"$0\"";
 alert_cant_handle_email_link = "No configured email client found on your device.";
 alert_cant_handle_phone_link = "No phone application found on your device.";
+
+// Exit Trust zone dialog
+exit_trust_zone_dialog_title = "You are about to exit AMI";
+exit_trust_zone_dialog_message = "You are about to leave the app's secure environment. Are you sure you want to continue?";
