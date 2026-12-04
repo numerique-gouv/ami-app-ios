@@ -80,10 +80,14 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             return .aboutBlank
         }
 
-        // Special process for destination Url
-        // If the destination url is outside the root domain, open as a Service in a dedicated webview.
+        // If the destination url is outside the root domain, classify it
+        // against the trust zone (.externalTrustedDomain / .externalUntrustedDomain).
         if !targetUrl.absoluteString.hasPrefix(rootUrl.absoluteString) {
-            return .otherDomain(targetUrl)
+            if await trustZoneGate.isTrusted(for: targetUrl) {
+                return .externalTrustedDomain(targetUrl)
+            } else {
+                return .externalUntrustedDomain(targetUrl)
+            }
         }
 
         return .sameWebview
@@ -99,7 +103,8 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         #endif
         case .oidcDomain: .allow
         case .aboutBlank: .allow
-        case .otherDomain: .cancel
+        case .externalTrustedDomain: .cancel // HomeView must not access external trusted domain in its own webview.
+        case .externalUntrustedDomain: .cancel // HomeView must not access untrusted domain in its own webview.
         case .downloadLink: .download
         case .specialLink: .cancel
         }
@@ -130,22 +135,19 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             }
         case .oidcDomain:
             viewModel.showBackButton = true
-        case let .otherDomain(domainUrl):
-            viewModel.selectedDestination = ServiceLinkViewModel(destinationUrl: domainUrl,
-                                                                 dataStore: webViewViewModel.configuration.websiteDataStore,
-                                                                 sourceUrl: webViewViewModel.webView?.url,
-                                                                 specialLinkHandler: specialLinkHandler,
-                                                                 leaveTrustZoneWarning: leaveTrustZoneWarning) { [weak viewModel] in
-                viewModel?.backToAmiViewAction()
-            }
+        case let .externalTrustedDomain(url):
+            viewModel.setTrustedServiceDestination(destinationUrl: url)
+        case let .externalUntrustedDomain(url):
+            viewModel.webViewViewModel.loadInExternalBrowser(url: url)
         default:
             viewModel.showBackButton = false
         }
     }
 
-    func checkForLeaveTrustZoneWarning(for url: URL) async -> TrustZoneNavigationAction {
-        let isTrustZone = await leaveTrustZoneWarning.isTrustZone(for: url)
-        AppLog.viewModel.info("\(AppLog.logHeader(self)) is Trust zone: \(isTrustZone)")
-        return .allowToLeave
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        guard let viewModel else {
+            return .denied
+        }
+        return await viewModel.authorizeLeavingTrustZone()
     }
 }
