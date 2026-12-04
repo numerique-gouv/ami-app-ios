@@ -22,12 +22,12 @@ class ServiceViewModel: NSObject {
          websiteDataStore: WKWebsiteDataStore,
          refererUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
-         leaveTrustZoneWarning: LeaveTrustZoneWarningFeature,
+         trustZoneGate: any TrustZoneGate,
          backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
                                                              specialLinkHandler: specialLinkHandler,
-                                                             leaveTrustZoneWarning: leaveTrustZoneWarning)
+                                                             trustZoneGate: trustZoneGate)
         let defaultNavigationState = DefaultWebViewNavigationState()
 
         let userScripts = ServiceViewUserScripts()
@@ -41,6 +41,9 @@ class ServiceViewModel: NSObject {
         self.backToAmiViewAction = backToAmiViewAction
 
         super.init()
+
+        // Now that `self` is initialized, inject ServiceViewModel into ServiceViewNavigationHandler.
+        navigationHandler.viewModel = self
 
         AppLog.viewModel.debug("\(AppLog.logHeader(self)) Init Service view model for url: \(rootUrl)")
     }
