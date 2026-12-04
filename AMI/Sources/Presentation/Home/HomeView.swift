@@ -70,6 +70,7 @@ struct HomeView: View {
                     cancelAction: { viewModel.cancelActivateNotificationsDialog() }
                 )
             }
+            .requestPermissionDialog(presenter: viewModel.requestPermissionPresenter)
             .navigationTitle(AMIL10n.amiTitle)
             .navigationBarHidden(true)
             .navigationDestination(item: $viewModel.selectedDestination) { destination in

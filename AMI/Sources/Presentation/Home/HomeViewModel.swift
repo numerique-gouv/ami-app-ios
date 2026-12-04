@@ -35,6 +35,7 @@ class HomeViewModel: NSObject {
     var isPresentingSettings = false
     var isPresentingNotificationsActivationDialog = false
     var selectedDestination: ServiceLinkViewModel?
+    let requestPermissionPresenter = RequestPermissionPresenter()
     // Temporarily display back button when on OIDC page.
     var showBackButton = false
 
@@ -291,6 +292,14 @@ class HomeViewModel: NSObject {
         resetTrustedServiceDestination()
         // Tell HomeView to go back to last visited page.
         webViewViewModel.goBackToLastVisitedPage()
+    }
+
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
+                                                           title: AMIL10n.exitTrustZoneDialogTitle,
+                                                           message: AMIL10n.exitTrustZoneDialogMessage,
+                                                           allowButtonLabel: AMIL10n.commonContinue,
+                                                           declineButtonLabel: AMIL10n.commonCancel)
     }
 }
 

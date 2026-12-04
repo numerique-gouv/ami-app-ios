@@ -12,6 +12,7 @@ common_cancel = "Annuler";
 common_error = "Erreur";
 common_close = "Fermer";
 common_back = "Retour";
+common_continue = "Continuer";
 
 // Settings
 settings_title = "Paramètres";
@@ -33,3 +34,6 @@ activate_notifications_dialog_message = "Ne manquez rien de votre vie administra
 activate_notifications_dialog_button_ok_title = "Activer les notifications";
 activate_notifications_dialog_button_cancel_title = "Plus tard";
 
+// Exit Trust zone dialog
+exit_trust_zone_dialog_title = "Vous allez sortir d’AMI";
+exit_trust_zone_dialog_message = "Vous allez quitter l’espace sécurisé de l’application, êtes-vous sûr(e) de vouloir continuer ?";
