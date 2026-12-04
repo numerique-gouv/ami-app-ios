@@ -9,10 +9,10 @@
 import Foundation
 
 final actor CachingExpiringTrustZonesRepository {
-    private typealias TrustZoneItem = Regex<Substring>
+    private typealias TrustZoneItem = SendableRegex
 
     // swiftlint:disable:next force_try
-    private static let fallbackTrustZoneItem: TrustZoneItem = try! Regex(".*\\.gouv\\.fr")
+    private static let fallbackTrustZoneItem: TrustZoneItem = try! .init(Regex(".*\\.gouv\\.fr"))
 
     private let dataSource: any TrustZonesDataSource
     private var catalog: [TrustZoneItem]?
@@ -33,7 +33,7 @@ final actor CachingExpiringTrustZonesRepository {
 
         ensureCatalogIsValid()
 
-        return await (ensureCatalogIsLoaded().first { (try? $0.wholeMatch(in: urlHost)) != nil }) != nil
+        return await (ensureCatalogIsLoaded().first { (try? $0.regex.wholeMatch(in: urlHost)) != nil }) != nil
     }
 
     private func ensureCatalogIsValid() {
@@ -83,7 +83,7 @@ final actor CachingExpiringTrustZonesRepository {
         let result: [TrustZoneItem] = dtos.trustedUrls.compactMap { dto in
             // Verify Alias pattern is not empty and can initialise a Regex.
             guard !dto.isEmpty,
-                  let regex: TrustZoneItem = try? Regex(dto) else {
+                  let regex: TrustZoneItem = try? .init(Regex(dto)) else {
                 return nil
             }
 
