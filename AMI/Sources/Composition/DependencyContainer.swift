@@ -23,7 +23,10 @@ enum DependencyContainer {
     /// This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
 
-    private static let trustZoneGate = TrustZoneFeature(repository: TrustZoneDataModule.makeRepository(rootUrl: Config.shared.BASE_URL))
+    private static let sessionManager = SessionManager()
+
+    private static let trustZoneGate = TrustZoneFeature(repository: TrustZoneDataModule.makeRepository(url: Config.shared.BASE_URL.appendingPathComponent("api-utils/trusted_urls"),
+                                                                                                       session: sessionManager.session))
 
     /// ViewModel used by `SwiftUIWebView` preview in Xcode.
     static func makeSimulatorPreviewSwiftUIWebViewModel() -> SwiftUIWebView.ViewModel {
