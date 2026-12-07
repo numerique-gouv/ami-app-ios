@@ -1,5 +1,5 @@
 //
-//  URLRequestTrustZonesDataSource.swift
+//  HTTPTrustZonesDataSource.swift
 //  AMI-Preproduction
 //
 //  Created by Nicolas Buquet on 02/12/2026.
@@ -8,14 +8,16 @@
 
 import Foundation
 
-struct URLRequestTrustZonesDataSource: TrustZonesDataSource, Sendable {
-    private let url: URL
+struct HTTPTrustZonesDataSource: TrustZonesDataSource, Sendable {
+    private let request: URLRequest
+    private let session: URLSession
 
-    init(rootUrl: URL) {
-        url = rootUrl.appendingPathComponent("api-utils/trusted_urls")
+    init(url: URL, session: URLSession) {
+        self.session = session
+        request = Self.makeRequest(url: url)
     }
 
-    private var request: URLRequest {
+    private static func makeRequest(url: URL) -> URLRequest {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -24,7 +26,7 @@ struct URLRequestTrustZonesDataSource: TrustZonesDataSource, Sendable {
 
     func fetchTrustZones() async throws(TrustZoneError) -> TrustZonesDTO {
         do {
-            let (data, response) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await session.data(for: request)
 
             guard let httpResponse = response as? HTTPURLResponse else {
                 throw TrustZoneError.badResponse(nil)

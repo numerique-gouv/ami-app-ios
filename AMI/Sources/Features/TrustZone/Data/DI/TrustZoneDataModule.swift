@@ -9,7 +9,7 @@
 import Foundation
 
 enum TrustZoneDataModule {
-    static func makeRepository(rootUrl: URL) -> any TrustZonesRepository & Sendable {
-        CachingExpiringTrustZonesRepository(dataSource: URLRequestTrustZonesDataSource(rootUrl: rootUrl))
+    static func makeRepository(url: URL, session: URLSession) -> any TrustZonesRepository & Sendable {
+        CachingExpiringTrustZonesRepository(dataSource: HTTPTrustZonesDataSource(url: url, session: session))
     }
 }
