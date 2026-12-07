@@ -17,12 +17,13 @@ final actor CachingExpiringTrustZonesRepository {
     private let dataSource: any TrustZonesDataSource
     private var catalog: [TrustZoneItem]?
     private var catalogLoadDate: Date?
-    private let catalogTTL = TimeInterval(3600)
+    private let catalogTTL: TimeInterval
 
     private var loadTask: Task<[TrustZoneItem], Never>?
 
-    init(dataSource: TrustZonesDataSource) {
+    init(dataSource: TrustZonesDataSource, catalogTTL: TimeInterval) {
         self.dataSource = dataSource
+        self.catalogTTL = catalogTTL
     }
 
     /// Return `true` if URL host matches any item in trust zones.
