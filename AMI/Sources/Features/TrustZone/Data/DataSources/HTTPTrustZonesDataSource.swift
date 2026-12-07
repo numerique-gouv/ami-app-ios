@@ -32,7 +32,7 @@ struct HTTPTrustZonesDataSource: TrustZonesDataSource, Sendable {
                 throw TrustZoneError.badResponse(nil)
             }
 
-            guard httpResponse.statusCode >= 200 || httpResponse.statusCode < 300 else {
+            guard (200 ..< 300).contains(httpResponse.statusCode) else {
                 throw TrustZoneError.badResponse(httpResponse.statusCode)
             }
 
