@@ -8,6 +8,7 @@
 
 import Foundation
 
+/// Checks whether a URL belongs to a trust zone.
 struct CheckTrustZoneUseCase: Sendable {
     private let repository: any Sendable & TrustZoneRepository
 
@@ -15,6 +16,8 @@ struct CheckTrustZoneUseCase: Sendable {
         self.repository = repository
     }
 
+    /// Returns `true` if the URL host belongs to a trust zone.
+    /// See `TrustZoneRepository.isTrusted(for:)` for the contract.
     func isTrusted(url: URL) async -> Bool {
         await repository.isTrusted(for: url)
     }
