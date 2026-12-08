@@ -1,7 +1,7 @@
 //
-//  ScriptedTrustZonesDataSource.swift
+//  ScriptedTrustZoneDataSource.swift
 //
-//  Test double for `TrustZonesDataSource`: replays a queue of outcomes
+//  Test double for `TrustZoneDataSource`: replays a queue of outcomes
 //  (the last one repeats) and counts fetch invocations.
 //
 
@@ -12,9 +12,9 @@ import Foundation
 
 @testable import AMI_Staging
 
-actor ScriptedTrustZonesDataSource: TrustZonesDataSource {
+actor ScriptedTrustZoneDataSource: TrustZoneDataSource {
     enum Outcome {
-        case success(TrustZonesDTO)
+        case success(TrustZoneDTO)
         case failure(TrustZoneError)
     }
 
@@ -26,7 +26,7 @@ actor ScriptedTrustZonesDataSource: TrustZonesDataSource {
         self.outcomes = outcomes
     }
 
-    func fetchTrustZones() async throws(TrustZoneError) -> TrustZonesDTO {
+    func fetchTrustZone() async throws(TrustZoneError) -> TrustZoneDTO {
         fetchCount += 1
         // Each call consumes the next outcome; the last one repeats.
         let outcome = outcomes[min(fetchCount - 1, outcomes.count - 1)]
@@ -39,9 +39,9 @@ actor ScriptedTrustZonesDataSource: TrustZonesDataSource {
     }
 }
 
-extension ScriptedTrustZonesDataSource {
+extension ScriptedTrustZoneDataSource {
     static func success(_ patterns: [String]) -> Self {
-        .init(outcomes: [.success(TrustZonesDTO(trustedUrls: patterns))])
+        .init(outcomes: [.success(TrustZoneDTO(trustedUrls: patterns))])
     }
 
     static func failing(_ error: TrustZoneError) -> Self {

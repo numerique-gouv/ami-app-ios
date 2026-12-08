@@ -1,7 +1,7 @@
 //
-//  TrustZonesRepositoryTests.swift
+//  TrustZoneRepositoryTests.swift
 //
-//  CachingExpiringTrustZonesRepository: mapping/validation guards,
+//  CachingExpiringTrustZoneRepository: mapping/validation guards,
 //  matching semantics, cache behavior and fallback policy.
 //
 
@@ -15,13 +15,13 @@ import Testing
 
 let defaultCatalogTTL = TimeInterval(3600.0)
 
-@Suite("TrustZonesRepository — mapping & validation")
+@Suite("TrustZoneRepository — mapping & validation")
 @MainActor
-struct TrustZonesRepositoryMappingTests {
+struct TrustZoneRepositoryMappingTests {
 
-    private func makeRepository(_ dataSource: ScriptedTrustZonesDataSource)
-        -> CachingExpiringTrustZonesRepository {
-            CachingExpiringTrustZonesRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
+    private func makeRepository(_ dataSource: ScriptedTrustZoneDataSource)
+        -> CachingExpiringTrustZoneRepository {
+            CachingExpiringTrustZoneRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
     }
 
     @Test func validPatternsAreHonored() async {
@@ -58,12 +58,12 @@ struct TrustZonesRepositoryMappingTests {
     }
 }
 
-@Suite("TrustZonesRepository — matching semantics")
+@Suite("TrustZoneRepository — matching semantics")
 @MainActor
-struct TrustZonesRepositoryMatchingTests {
-    private func makeRepository(_ dataSource: ScriptedTrustZonesDataSource)
-        -> CachingExpiringTrustZonesRepository {
-        CachingExpiringTrustZonesRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
+struct TrustZoneRepositoryMatchingTests {
+    private func makeRepository(_ dataSource: ScriptedTrustZoneDataSource)
+        -> CachingExpiringTrustZoneRepository {
+        CachingExpiringTrustZoneRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
     }
 
     @Test func unanchoredPatternMatchesWholeHostOnly() async {
@@ -90,12 +90,12 @@ struct TrustZonesRepositoryMatchingTests {
     }
 }
 
-@Suite("TrustZonesRepository — cache behavior")
+@Suite("TrustZoneRepository — cache behavior")
 @MainActor
-struct TrustZonesRepositoryCacheTests {
+struct TrustZoneRepositoryCacheTests {
     @Test func dataSourceIsCalledOnceAcrossRepeatedChecks() async {
-        let dataSource = ScriptedTrustZonesDataSource.success([".*\\.trusted\\.example"])
-        let repository = CachingExpiringTrustZonesRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
+        let dataSource = ScriptedTrustZoneDataSource.success([".*\\.trusted\\.example"])
+        let repository = CachingExpiringTrustZoneRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
         let url = URL(string: "https://a.trusted.example")!
 
         _ = await repository.isTrusted(for: url)
@@ -106,8 +106,8 @@ struct TrustZonesRepositoryCacheTests {
     }
 
     @Test func concurrentChecksCoalesceIntoSingleFetch() async {
-        let dataSource = ScriptedTrustZonesDataSource.success([".*\\.trusted\\.example"])
-        let repository = CachingExpiringTrustZonesRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
+        let dataSource = ScriptedTrustZoneDataSource.success([".*\\.trusted\\.example"])
+        let repository = CachingExpiringTrustZoneRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
         let url = URL(string: "https://a.trusted.example")!
 
         let results = await withTaskGroup(of: Bool.self) { group in
@@ -122,13 +122,13 @@ struct TrustZonesRepositoryCacheTests {
     }
 
     @Test func failureIsNotCachedAndNextCheckRefetches() async {
-        let dataSource = ScriptedTrustZonesDataSource(
+        let dataSource = ScriptedTrustZoneDataSource(
             outcomes: [
                 .failure(.unableToFetch(nil)),
-                .success(TrustZonesDTO(trustedUrls: [".*\\.kept\\.example"])),
+                .success(TrustZoneDTO(trustedUrls: [".*\\.kept\\.example"])),
             ]
         )
-        let repository = CachingExpiringTrustZonesRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
+        let repository = CachingExpiringTrustZoneRepository(dataSource: dataSource, catalogTTL: defaultCatalogTTL)
         let url = URL(string: "https://a.kept.example")!
 
         // First check: fetch fails → fallback catalog only.
@@ -143,8 +143,8 @@ struct TrustZonesRepositoryCacheTests {
     /// A negative TTL forces catalogLoadDate + catalogTTL >= .now
     /// to always be false, so every check re-fetches — no clock injection needed.
     @Test func catalogExpiresAfterTTL() async {
-        let dataSource = ScriptedTrustZonesDataSource.success([".*\\.trusted\\.example"])
-        let repository = CachingExpiringTrustZonesRepository(dataSource: dataSource, catalogTTL: -1)
+        let dataSource = ScriptedTrustZoneDataSource.success([".*\\.trusted\\.example"])
+        let repository = CachingExpiringTrustZoneRepository(dataSource: dataSource, catalogTTL: -1)
         let url = URL(string: "https://a.trusted.example")!
         
         _ = await repository.isTrusted(for: url)
@@ -154,12 +154,12 @@ struct TrustZonesRepositoryCacheTests {
     }
 }
 
-@Suite("TrustZonesRepository — fallback on failure")
+@Suite("TrustZoneRepository — fallback on failure")
 @MainActor
-struct TrustZonesRepositoryFallbackTests {
+struct TrustZoneRepositoryFallbackTests {
     @Test func onFetchFailureOnlyGouvFrIsTrusted() async {
-        let repository = CachingExpiringTrustZonesRepository(
-            dataSource: ScriptedTrustZonesDataSource.failing(.unableToFetch(nil)),
+        let repository = CachingExpiringTrustZoneRepository(
+            dataSource: ScriptedTrustZoneDataSource.failing(.unableToFetch(nil)),
             catalogTTL: defaultCatalogTTL
         )
 

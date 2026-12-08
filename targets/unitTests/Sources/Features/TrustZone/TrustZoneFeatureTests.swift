@@ -13,7 +13,7 @@ import Testing
 
 @testable import AMI_Staging
 
-private struct StubTrustZonesRepository: TrustZonesRepository, Sendable {
+private struct StubTrustZoneRepository: TrustZoneRepository, Sendable {
     let result: Bool
 
     func isTrusted(for url: URL) async -> Bool {
@@ -25,8 +25,8 @@ private struct StubTrustZonesRepository: TrustZonesRepository, Sendable {
 @MainActor
 struct CheckTrustZoneUseCaseTests {
     @Test func returnsRepositoryValue() async {
-        let trueUseCase = CheckTrustZoneUseCase(repository: StubTrustZonesRepository(result: true))
-        let falseUseCase = CheckTrustZoneUseCase(repository: StubTrustZonesRepository(result: false))
+        let trueUseCase = CheckTrustZoneUseCase(repository: StubTrustZoneRepository(result: true))
+        let falseUseCase = CheckTrustZoneUseCase(repository: StubTrustZoneRepository(result: false))
         let url = URL(string: "https://example.com")!
 
         #expect(await trueUseCase.isTrusted(url: url) == true)
@@ -39,8 +39,8 @@ struct CheckTrustZoneUseCaseTests {
 struct TrustZoneFeatureTests {
     @Test func configuredZoneIsTrustedEndToEnd() async {
         let feature = TrustZoneFeature(
-            repository: CachingExpiringTrustZonesRepository(
-                dataSource: ScriptedTrustZonesDataSource.success([".*\\.trusted\\.example"]),
+            repository: CachingExpiringTrustZoneRepository(
+                dataSource: ScriptedTrustZoneDataSource.success([".*\\.trusted\\.example"]),
                 catalogTTL: defaultCatalogTTL
             )
         )
@@ -53,8 +53,8 @@ struct TrustZoneFeatureTests {
     /// degrades to the gouv.fr-only fallback instead of throwing.
     @Test func featureDegradesToFallbackOnFailure() async {
         let feature = TrustZoneFeature(
-            repository: CachingExpiringTrustZonesRepository(
-                dataSource: ScriptedTrustZonesDataSource.failing(.unableToFetch(nil)),
+            repository: CachingExpiringTrustZoneRepository(
+                dataSource: ScriptedTrustZoneDataSource.failing(.unableToFetch(nil)),
                 catalogTTL: defaultCatalogTTL
             )
         )
@@ -66,8 +66,8 @@ struct TrustZoneFeatureTests {
     /// Exercises the exact protocol surface the navigation handlers consume.
     @Test func featureServesAsTrustZoneGate() async {
         let gate: any TrustZoneGate = TrustZoneFeature(
-            repository: CachingExpiringTrustZonesRepository(
-                dataSource: ScriptedTrustZonesDataSource.success([".*\\.trusted\\.example"]),
+            repository: CachingExpiringTrustZoneRepository(
+                dataSource: ScriptedTrustZoneDataSource.success([".*\\.trusted\\.example"]),
                 catalogTTL: defaultCatalogTTL
             )
         )
