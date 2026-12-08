@@ -11,8 +11,11 @@ import WebKit
 
 final class HomeViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
     let trustZoneGate: any TrustZoneGate
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     weak var promotedUrls: PromotedUrlsFeature?
     weak var viewModel: HomeViewModel?
 
@@ -136,14 +139,18 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         case .oidcDomain:
             viewModel.showBackButton = true
         case let .externalTrustedDomain(url):
+            // Navigation is cancelled in Home: open the destination as a Service.
             viewModel.setTrustedServiceDestination(destinationUrl: url)
         case let .externalUntrustedDomain(url):
+            // Only reached when the user authorized leaving the trust zone.
             viewModel.webViewViewModel.loadInExternalBrowser(url: url)
         default:
             viewModel.showBackButton = false
         }
     }
 
+    /// Forwards the permission request to the view model, which presents the
+    /// dialog. Falls back to `.denied` if the view model is gone.
     func authorizeLeavingTrustZone() async -> RequestedPermissionState {
         guard let viewModel else {
             return .denied

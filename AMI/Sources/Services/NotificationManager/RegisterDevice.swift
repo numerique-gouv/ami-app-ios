@@ -26,6 +26,13 @@ private struct RegisterDeviceRequestInput: Encodable {
 }
 
 final actor RegisterDevice {
+    /// Registers the device for push notifications on the AMI backend.
+    ///
+    /// - Parameters:
+    ///   - baseUrl: The backend base URL.
+    ///   - session: The `URLSession` to use, provided by `SessionManager`.
+    ///   - apnsToken: The APNs device token.
+    ///   - userAuthenticationToken: The user's authentication token.
     func registerDevice(baseUrl: URL,
                         session: URLSession,
                         apnsToken: String,

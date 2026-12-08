@@ -22,9 +22,9 @@ enum DependencyContainer {
     private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher, session: sessionManager.session)
     /// This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
-
+    /// The session manager: single source of the `URLSession` used by all network calls.
     private static let sessionManager = SessionManager()
-
+    /// The TrustZone feature, consumed through the Core `TrustZoneGate` protocol
     private static let trustZoneGate = TrustZoneFeature(repository: TrustZoneDataModule.makeRepository(url: Config.shared.BASE_URL.appendingPathComponent("api-utils/trusted_urls"),
                                                                                                        session: sessionManager.session))
 

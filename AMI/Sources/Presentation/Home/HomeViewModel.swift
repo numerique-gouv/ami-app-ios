@@ -37,6 +37,8 @@ class HomeViewModel: NSObject {
     var showSettings = false
     var isPresentingOnboardingView = false
     var selectedDestination: ServiceLinkViewModel?
+    /// The presenter of the permission dialogs (e.g. leaving the trust zone).
+    /// Installed by `HomeView` via `requestPermissionDialog(presenter:)`.
     let requestPermissionPresenter = RequestPermissionPresenter()
     // Temporarily display back button when on OIDC page.
     var showBackButton = false
@@ -293,6 +295,11 @@ class HomeViewModel: NSObject {
         }
     }
 
+    /// Opens a trusted external destination in a dedicated Service view.
+    ///
+    /// Called by the navigation handler for `.externalTrustedDomain`: the
+    /// navigation in the Home web view is cancelled and the destination is
+    /// pushed as a Service instead.
     func setTrustedServiceDestination(destinationUrl: URL) {
         selectedDestination = ServiceLinkViewModel(destinationUrl: destinationUrl,
                                                    dataStore: webViewViewModel.configuration.websiteDataStore,
@@ -303,8 +310,19 @@ class HomeViewModel: NSObject {
         }
     }
 
+    /// Clears the pushed Service destination (if any).
     private func resetTrustedServiceDestination() {
         selectedDestination = nil
+    }
+
+    /// Asks the user, via the permission dialog, whether to open an
+    /// untrusted destination in the external browser.
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
+                                                           title: AMIL10n.exitTrustZoneDialogTitle,
+                                                           message: AMIL10n.exitTrustZoneDialogMessage,
+                                                           allowButtonLabel: AMIL10n.commonContinue,
+                                                           declineButtonLabel: AMIL10n.commonCancel)
     }
 
     /// The action to execute when the user comes back to this view.
@@ -314,14 +332,6 @@ class HomeViewModel: NSObject {
         resetTrustedServiceDestination()
         // Tell HomeView to go back to last visited page.
         webViewViewModel.goBackToLastVisitedPage()
-    }
-
-    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
-        await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
-                                                           title: AMIL10n.exitTrustZoneDialogTitle,
-                                                           message: AMIL10n.exitTrustZoneDialogMessage,
-                                                           allowButtonLabel: AMIL10n.commonContinue,
-                                                           declineButtonLabel: AMIL10n.commonCancel)
     }
 }
 

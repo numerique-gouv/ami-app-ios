@@ -16,7 +16,10 @@ class ServiceViewModel: NSObject {
     typealias BackToAmiViewAction = () -> Void
 
     let webViewViewModel: SwiftUIWebView.ViewModel
+    /// The presenter of the permission dialogs (e.g. leaving the trust zone).
+    /// Installed by `ServiceView` via `requestPermissionDialog(presenter:)`
     let requestPermissionPresenter = RequestPermissionPresenter()
+    /// The action to call when the `back` button is tapped.
     var backToAmiViewAction: BackToAmiViewAction?
 
     init(rootUrl: URL,
@@ -53,6 +56,8 @@ class ServiceViewModel: NSObject {
         AppLog.viewModel.debug("\(AppLog.logHeader(self)) deinit")
     }
 
+    /// Asks the user, via the permission dialog, whether to open an
+    /// untrusted destination (linked from the Service) in the external browser.
     func authorizeLeavingTrustZone() async -> RequestedPermissionState {
         await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
                                                            title: AMIL10n.exitTrustZoneDialogTitle,

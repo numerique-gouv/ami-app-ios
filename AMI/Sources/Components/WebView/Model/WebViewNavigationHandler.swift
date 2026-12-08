@@ -17,7 +17,7 @@ import WebKit
 protocol WebViewNavigationHandler: AnyObject {
     /// The root url of the webview.
     var rootUrl: URL { get }
-    /// The promoted urls feature of the webview.
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     var promotedUrls: PromotedUrlsFeature? { get }
     /// The handler to detect and activate special links.
     var specialLinkHandler: any SpecialLinkProtocol { get }
@@ -36,5 +36,11 @@ protocol WebViewNavigationHandler: AnyObject {
     /// Called before starting the navigation to destination.
     func prepareNavigation(to destination: WebViewNavigationType)
 
+    /// Asks the user's permission to navigate outside the trust zone.
+    ///
+    /// Called by the web view for navigations to untrusted domains that
+    /// `policy(for:)` cancelled. Return `.authorized` to let the host
+    /// perform its alternative action (e.g. opening the destination in the
+    /// external browser); return `.denied` to leave the navigation cancelled.
     func authorizeLeavingTrustZone() async -> RequestedPermissionState
 }

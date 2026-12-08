@@ -12,10 +12,11 @@ import WebKit
 final class DefaultWebViewNavigationHandler: WebViewNavigationHandler {
     /// The root url of the webview.
     let rootUrl: URL
-    /// The promoted urls feature of the webview.
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     var promotedUrls: PromotedUrlsFeature?
-    /// The
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
     let trustZoneGate: any TrustZoneGate
 
     init(rootUrl: URL,
