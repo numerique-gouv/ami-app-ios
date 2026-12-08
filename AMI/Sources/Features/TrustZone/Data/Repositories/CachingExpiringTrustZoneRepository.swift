@@ -13,6 +13,7 @@ final actor CachingExpiringTrustZoneRepository {
 
     // swiftlint:disable:next force_try
     private static let fallbackTrustZoneItem: TrustZoneItem = try! .init(Regex(".*\\.gouv\\.fr"))
+    private static let fallbackTrustZoneItem: TrustZoneItem = try! .init(Regex(Secrets.trustZoneFallback))
 
     private let dataSource: any TrustZoneDataSource
     private var catalog: [TrustZoneItem]?
