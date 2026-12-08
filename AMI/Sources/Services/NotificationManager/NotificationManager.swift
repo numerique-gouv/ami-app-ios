@@ -20,7 +20,7 @@ class NotificationManager: NSObject {
     private var userAuthenticationToken: String?
     /// apnsToken will be set after allowing Push Notifications or Push Notification token renewal.
     private var apnsToken: String?
-    /// URLSession used to register device to backend.
+    /// URLSession used to register device to backend, provided by `SessionManager`.
     private let session: URLSession
     /// How foreground notifications are displayed. Adjust as needed.
     private var foregroundPresentation: UNNotificationPresentationOptions = [.banner, .list, .sound]

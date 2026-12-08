@@ -11,9 +11,12 @@ import WebKit
 
 final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
-    // TrustZone feature
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
     let trustZoneGate: any TrustZoneGate
+    /// Weak reference to the view model, injected after `init` (the view
+    /// model owns this handler; a strong reference would be a cycle).
     weak var viewModel: ServiceViewModel?
 
     init(rootUrl: URL,
@@ -81,6 +84,7 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
             AppLog.service.error("\(AppLog.logHeader(self)) Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
             fatalError("Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
         case let .externalUntrustedDomain(url):
+            // Only reached when the user authorized leaving the trust zone.
             viewModel?.webViewViewModel.loadInExternalBrowser(url: url)
         default:
             // No special preparation needed for any destination.
@@ -89,6 +93,8 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         }
     }
 
+    /// Forwards the permission request to the view model, which presents the
+    /// dialog. Falls back to `.denied` if the view model is gone.
     func authorizeLeavingTrustZone() async -> RequestedPermissionState {
         guard let viewModel else {
             return .denied

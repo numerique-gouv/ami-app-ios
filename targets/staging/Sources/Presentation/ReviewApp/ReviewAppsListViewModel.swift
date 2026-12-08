@@ -14,8 +14,9 @@ import WebKit
 class ReviewAppsListViewModel: NSObject {
     let rootUrl = Config.shared.BASE_URL // This root URL is always the same. No need to make it a parameter.
     let websiteDataStore: WKWebsiteDataStore
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
-    // TrustZone feature
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
     let trustZoneGate: any TrustZoneGate
     let notificationManager: NotificationManager
     var reviewApps: [ReviewApp] = []

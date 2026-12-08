@@ -161,6 +161,10 @@ extension SwiftUIWebView {
             loadUrl(url: rootUrl)
         }
 
+        /// Opens the destination URL in the external browser.
+        ///
+        /// Used for navigations that are cancelled in the web view but whose
+        /// user has authorized leaving the trust zone.
         func loadInExternalBrowser(url: URL) {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }

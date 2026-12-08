@@ -70,6 +70,7 @@ struct HomeView: View {
                     cancelAction: { viewModel.cancelActivateNotificationsDialog() }
                 )
             }
+            // Install the permission dialog so it can be displayed above this subtree.
             .requestPermissionDialog(presenter: viewModel.requestPermissionPresenter)
             .navigationTitle(AMIL10n.amiTitle)
             .navigationBarHidden(true)
