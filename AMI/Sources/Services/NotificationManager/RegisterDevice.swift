@@ -73,11 +73,11 @@ final actor RegisterDevice {
 
             let (_, response) = try await session.data(for: request)
 
-            if let httpResponse = response as? HTTPURLResponse {
-                if httpResponse.statusCode == 200 || httpResponse.statusCode == 201 {
+            if response.isHTTPResponse {
+                if response.isHTTPStatusCodeOk {
                     AppLog.service.notice("\(AppLog.logHeader(self)) ✅ Device registered successfully")
-                } else {
-                    AppLog.service.warning("\(AppLog.logHeader(self)) ⚠️ Device registration failed with status \(httpResponse.statusCode)")
+                } else if let statusCode = response.httpStatusCode {
+                    AppLog.service.warning("\(AppLog.logHeader(self)) ⚠️ Device registration failed with status \(statusCode)")
                 }
             }
         } catch {

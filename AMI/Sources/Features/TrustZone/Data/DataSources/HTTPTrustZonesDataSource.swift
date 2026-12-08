@@ -28,12 +28,12 @@ struct HTTPTrustZonesDataSource: TrustZonesDataSource, Sendable {
         do {
             let (data, response) = try await session.data(for: request)
 
-            guard let httpResponse = response as? HTTPURLResponse else {
+            guard response.isHTTPResponse else {
                 throw TrustZoneError.badResponse(nil)
             }
 
-            guard (200 ..< 300).contains(httpResponse.statusCode) else {
-                throw TrustZoneError.badResponse(httpResponse.statusCode)
+            guard response.isHTTPStatusCodeOk else {
+                throw TrustZoneError.badResponse(response.httpStatusCode)
             }
 
             return try JSONDecoder().decode(TrustZonesDTO.self, from: data)
