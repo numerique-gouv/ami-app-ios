@@ -246,6 +246,42 @@ extension SwiftUIWebView.ViewModel: @MainActor WKNavigationDelegate {
         // Check the navigation policy for this navigation type.
         let navigationPolicy = await navigationHandler.policy(for: navigationType)
 
+        // Handle navigation based on navigation type and policy.
+        await handleNavigation(navigationAction: navigationAction,
+                               navigationType: navigationType,
+                               navigationPolicy: navigationPolicy)
+
+        // Convert Domain navigation policy to WebKit navigation policy.
+        switch navigationPolicy {
+        case .allow: return (.allow, preferences)
+        case .cancel: return (.cancel, preferences)
+        case .download: return (.download, preferences)
+        }
+    }
+
+    /// Performs the host-side side effects for a navigation being decided.
+    ///
+    /// Called by `decidePolicyFor` with the navigation type and policy that
+    /// `navigationHandler` has already decided, and executes the action that
+    /// accompanies each (type, policy) pair:
+    /// - `.allow`: prepares the navigation and tells `navigationState` it is
+    ///   about to start;
+    /// - `.cancel` types that need preparation (promoted URL, external
+    ///   trusted/untrusted domains): asks `navigationHandler` to run its
+    ///   alternative action — e.g. open the destination as a Service, or in
+    ///   the external browser once the user has authorized leaving the trust
+    ///   zone;
+    /// - `.specialLink`: tries to activate the link through the system; on
+    ///   failure, displays an error alert.
+    ///
+    /// Never influences the policy returned to WebKit: the caller converts
+    /// `navigationPolicy` to the WebKit policy independently, so a navigation
+    /// can be cancelled here *and* still be opened elsewhere by the host.
+    /// Cancelled types **needing preparation** must be listed explicitly in
+    /// the switch — the catch-all `(_, .cancel)` case does nothing on purpose.
+    private func handleNavigation(navigationAction: WKNavigationAction,
+                                  navigationType: WebViewNavigationType,
+                                  navigationPolicy: WebViewNavigationPolicy) async {
         switch (navigationType, navigationPolicy) {
         case (_, .allow):
             // Prepare navigation if navigation is allowed.
@@ -277,13 +313,6 @@ extension SwiftUIWebView.ViewModel: @MainActor WKNavigationDelegate {
             break
         default:
             break
-        }
-
-        // Convert Domain navigation policy to WebKit navigation policy.
-        switch navigationPolicy {
-        case .allow: return (.allow, preferences)
-        case .cancel: return (.cancel, preferences)
-        case .download: return (.download, preferences)
         }
     }
 
