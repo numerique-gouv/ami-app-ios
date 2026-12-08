@@ -26,7 +26,10 @@ private struct RegisterDeviceRequestInput: Encodable {
 }
 
 final actor RegisterDevice {
-    func registerDevice(baseUrl: URL, apnsToken: String, userAuthenticationToken: String) async {
+    func registerDevice(baseUrl: URL,
+                        session: URLSession,
+                        apnsToken: String,
+                        userAuthenticationToken: String) async {
         let deviceId = await DeviceID.getOrCreateDeviceID()
         let deviceModel = await UIDevice.current.model
         let appVersion = AppBundle.version
@@ -49,11 +52,15 @@ final actor RegisterDevice {
 
         // Make the API request
         await registerDevice(baseUrl: baseUrl,
+                             session: session,
                              userAuthenticationToken: userAuthenticationToken,
                              input: registerInput)
     }
 
-    private func registerDevice(baseUrl: URL, userAuthenticationToken: String, input: RegisterDeviceRequestInput) async {
+    private func registerDevice(baseUrl: URL,
+                                session: URLSession,
+                                userAuthenticationToken: String,
+                                input: RegisterDeviceRequestInput) async {
         let url = baseUrl.appendingPathComponent("/api/v1/users/registrations")
 
         var request = URLRequest(url: url)
@@ -64,7 +71,7 @@ final actor RegisterDevice {
         do {
             request.httpBody = try JSONEncoder().encode(["subscription": input])
 
-            let (_, response) = try await URLSession.shared.data(for: request)
+            let (_, response) = try await session.data(for: request)
 
             if let httpResponse = response as? HTTPURLResponse {
                 if httpResponse.statusCode == 200 || httpResponse.statusCode == 201 {
