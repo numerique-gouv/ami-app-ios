@@ -8,12 +8,10 @@
 
 import Foundation
 
-/// `AliasedUrlsRepository` backed by a `AliasedUrlsDataSource`.
-///
-/// Combines the web page's alias/URL catalog with the local
-/// `PromotedAliases` catalog. Entries with unknown aliases are dropped;
-/// each entity's destination is derived from the alias's route.
-actor CachingAliasedUrlsRepository: AliasedUrlsRepository {
+/// Caches the alias/URL catalog, combining the web page's catalog with
+/// the local `PromotedAliases` catalog. Entries with unknown aliases are
+/// dropped; each entity's destination is derived from the alias's route.
+final actor CachingAliasedUrlsRepository {
     private let dataSource: any AliasedUrlsDataSource
     private var catalog: [AliasedUrl]?
 
@@ -60,3 +58,11 @@ actor CachingAliasedUrlsRepository: AliasedUrlsRepository {
         }
     }
 }
+
+/// Conformance to the domain `AliasedUrlsRepository` role.
+///
+/// Declared in a separate extension, not on the actor definition line:
+/// because of a bug in Swift 6.3 compiler in Release mode (`SWIFT_COMPILATION_MODE = wholemodule`).
+/// An actor that declares conformance on its definition line to a protocol
+/// explicitly marked `nonisolated` emits spurious diagnostics under whole-module optimization.
+extension CachingAliasedUrlsRepository: AliasedUrlsRepository {}
