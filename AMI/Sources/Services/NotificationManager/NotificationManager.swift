@@ -26,12 +26,12 @@ class NotificationManager: NSObject {
 
     private let eventPublisher: any NotificationEventPublisher & Sendable
 
-    required init(eventPublisher: any NotificationEventPublisher & Sendable) {
-        self.eventPublisher = eventPublisher
     private let registerDevice: RegisterDevice
 
-    required init(registerDevice: RegisterDevice) {
+    required init(registerDevice: RegisterDevice,
+                  eventPublisher: any NotificationEventPublisher & Sendable) {
         self.registerDevice = registerDevice
+        self.eventPublisher = eventPublisher
     }
 
     func setBaseUrl(_ url: URL) {

@@ -26,11 +26,6 @@ extension SwiftUIWebView {
         let refererUrl: URL?
         private let userScripts: WebViewUserScripts?
         let allowsBackForwardNavigationGestures: Bool
-        #if DEBUG
-            // Property `acceptSelfSignedCertificate` that can be set to TRUE
-            // when debugging against a local backend server using a self-signed certificate.
-            var acceptSelfSignedCertificate = false
-        #endif
         /// Protocol used to decide how to handle web links to new window ("target=_blank")
         /// By default, links open in current webview.
         weak var navigateToNewWindowManager: WebViewNavigateToNewWindow?

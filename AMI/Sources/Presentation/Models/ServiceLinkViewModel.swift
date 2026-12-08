@@ -34,12 +34,12 @@ struct ServiceLinkViewModel {
         self.certificatePinning = certificatePinning
         self.specialLinkHandler = specialLinkHandler
 
-        model = ServiceView.ViewModel(rootUrl: destinationUrl,
-                                      certificatePinning: certificatePinning,
-                                      websiteDataStore: dataStore,
-                                      refererUrl: sourceUrl,
-                                      specialLinkHandler: specialLinkHandler,
-                                      backToHomeAction: destinationViewDismissedAction)
+        model = ServiceViewModel(rootUrl: destinationUrl,
+                                 websiteDataStore: dataStore,
+                                 certificatePinning: certificatePinning,
+                                 refererUrl: sourceUrl,
+                                 specialLinkHandler: specialLinkHandler,
+                                 backToAmiViewAction: destinationViewDismissedAction)
     }
 }
 

@@ -19,17 +19,15 @@ enum DependencyContainer {
     /// A concrete Notification Event Publisher based on an AsyncStream.
     /// It publishes notification events to the unique RootViewModel that handles them.
     private static let notificationEventObserverFeature = NotificationEventObserverFeature(publisher: NotificationEventPublisherDataModule.makePublisher())
-    /// The notification manager that forwards received notifications to a Notification Events Publisher.
-    private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher)
-    /// This common website DataStore will be injected in root views to be shared with all child webviews.
-    /// App-wide notification manager. Device registration runs over a
-    /// `ServerTrustURLSession`: pinned in preproduction, system default elsewhere.
-    static let notificationManager = {
+    /// The App-wide notification manager that forwards received notifications to a Notification Events Publisher.
+    private static let notificationManager = {
+        // The session pins in preproduction (handler set), system default elsewhere.
         let trustedUrlSession = ServerTrustURLSession(handler: certificatePinningFeature, configuration: .default)
-        return NotificationManager(registerDevice: RegisterDevice(trustedUrlSession: trustedUrlSession))
+        let registerDevice = RegisterDevice(trustedUrlSession: trustedUrlSession)
+        return NotificationManager(registerDevice: registerDevice, eventPublisher: notificationEventObserverFeature.publisher)
     }()
 
-    // This common website DataStore will be injected in root views to be shared with all child webviews.
+    /// This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
 
     /// ViewModel used by `SwiftUIWebView` preview in Xcode.
@@ -43,11 +41,6 @@ enum DependencyContainer {
                                                                                                 specialLinkHandler: specialLinkHandler),
                                              navigationState: DefaultWebViewNavigationState(),
                                              initialUserScripts: HomeUserScripts())
-
-        #if DEBUG
-            model.acceptSelfSignedCertificate = true
-        #endif
-
         return model
     }
 
@@ -58,21 +51,28 @@ enum DependencyContainer {
     static func makePreviewHomeViewModel() -> HomeViewModel {
         HomeViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
                       websiteDataStore: .nonPersistent(),
-                           certificatePinning: nil,
+                      certificatePinning: nil,
                       specialLinkHandler: specialLinkHandler,
                       notificationManager: notificationManager)
     }
 
     static func makePreviewServiceViewModel() -> ServiceViewModel {
         ServiceViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
-                              certificatePinning: nil,
                          websiteDataStore: .nonPersistent(),
+                         certificatePinning: nil,
                          specialLinkHandler: specialLinkHandler) {
             AppLog.viewModel.log("\(AppLog.logHeader()) Back to home called")
         }
     }
 
-    // Certificate pinning is only configured for PreProduction for the moment.
+    static func makePreviewSettingsViewModel() -> SettingsViewModel {
+        SettingsViewModel(notificationManager: notificationManager)
+    }
+
+    static func makePreviewOnboardingViewModel() -> OnboardingViewModel {
+        OnboardingViewModel(notificationManager: notificationManager)
+    }
+
     #if IS_AMI_PRODUCTION
         private static let certificatePinningFeature: CertificatePinningFeature? = nil
     #elseif IS_AMI_PREPRODUCTION
@@ -96,7 +96,7 @@ enum DependencyContainer {
         static func makeRootViewModel() -> RootViewModel<HomeViewModel> {
             let homeViewModel = HomeViewModel(rootUrl: Config.shared.BASE_URL,
                                               websiteDataStore: commonWebsiteDataStore,
-                               certificatePinning: certificatePinningFeature,
+                                              certificatePinning: certificatePinningFeature,
                                               specialLinkHandler: specialLinkHandler,
                                               notificationManager: notificationManager)
             return RootViewModel(viewModel: homeViewModel,
@@ -107,7 +107,7 @@ enum DependencyContainer {
 
         static func makeRootViewModel() -> RootViewModel<ReviewAppsListViewModel> {
             let reviewAppsListViewModel = ReviewAppsListViewModel(websiteDataStore: commonWebsiteDataStore,
-                                    certificatePinning: certificatePinningFeature,
+                                                                  certificatePinning: certificatePinningFeature,
                                                                   specialLinkHandler: specialLinkHandler,
                                                                   notificationManager: notificationManager)
             return RootViewModel(viewModel: reviewAppsListViewModel,
