@@ -8,6 +8,14 @@
 
 import Foundation
 
+/// Central provider of the app's `URLSession`.
+///
+/// Every network call must go through this manager's session so that
+/// transport-level policies — notably certificate pinning — are configured
+/// in exactly one place.
 struct SessionManager: Sendable {
+    /// The session to use for all network calls.
+    /// Currently `URLSession.shared`; will become a dedicated configured
+    /// session once certificate pinning is introduced.
     let session = URLSession.shared
 }
