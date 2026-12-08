@@ -9,6 +9,11 @@
 import AmiDesignSystem
 import SwiftUI
 
+/// The permission dialog content: icon, title, message and allow/decline buttons.
+///
+/// The buttons route the user's decision through `viewModel.answer(_:)`.
+/// Dismissal by backdrop tap is handled by `RequestPermissionViewModifier`,
+/// which counts it as a `.denied` answer.
 struct RequestPermissionDialog: View {
     private let viewModel: RequestPermissionViewModel
 

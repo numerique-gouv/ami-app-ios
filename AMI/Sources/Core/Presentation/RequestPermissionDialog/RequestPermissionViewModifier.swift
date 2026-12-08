@@ -8,6 +8,12 @@
 
 import SwiftUI
 
+/// Binds `customDialog` to a `RequestPermissionPresenter`.
+///
+/// The `isPresented` binding is derived from `presenter.current`: setting it
+/// to `false` — i.e. tapping the dimmed backdrop — counts as a `.denied`
+/// answer, since the dialog content has no explicit decline path of its own
+/// for that gesture.
 struct RequestPermissionViewModifier: ViewModifier {
     let presenter: RequestPermissionPresenter
 
