@@ -8,7 +8,11 @@
 
 import Foundation
 
+/// Grants access to the trust zone catalog.
 nonisolated protocol TrustZoneRepository {
-    /// Return `true` if URL host matches any item in trust zones.
+    /// Returns `true` if the URL host belongs to a trust zone.
+    ///
+    /// Implementations are self-loading and never throw: a load failure
+    /// degrades rather than propagates.
     func isTrusted(for url: URL) async -> Bool
 }

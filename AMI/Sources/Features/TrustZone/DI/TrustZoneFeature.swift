@@ -21,7 +21,9 @@ nonisolated struct TrustZoneFeature {
     }
 }
 
-/// Plays the Core `TrustZoneGate` role.
+/// Exposes the feature through the Core `TrustZoneGate` protocol: the only
+/// entry point hosts (navigation handlers) use to check a URL against the
+/// trust zone.
 extension TrustZoneFeature: TrustZoneGate {
     func isTrusted(for url: URL) async -> Bool {
         await checkTrustZoneUseCase.isTrusted(url: url)
