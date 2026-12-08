@@ -1,5 +1,5 @@
 //
-//  TrustZonesError.swift
+//  TrustZoneError.swift
 //  AMI-Preproduction
 //
 //  Created by Nicolas Buquet on 02/12/2026.

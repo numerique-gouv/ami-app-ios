@@ -9,9 +9,9 @@
 import Foundation
 
 struct CheckTrustZoneUseCase: Sendable {
-    private let repository: any Sendable & TrustZonesRepository
+    private let repository: any Sendable & TrustZoneRepository
 
-    init(repository: any Sendable & TrustZonesRepository) {
+    init(repository: any Sendable & TrustZoneRepository) {
         self.repository = repository
     }
 

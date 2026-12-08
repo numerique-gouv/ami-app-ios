@@ -1,5 +1,5 @@
 //
-//  HTTPTrustZonesDataSource.swift
+//  HTTPTrustZoneDataSource.swift
 //  AMI-Preproduction
 //
 //  Created by Nicolas Buquet on 02/12/2026.
@@ -8,7 +8,7 @@
 
 import Foundation
 
-struct HTTPTrustZonesDataSource: TrustZonesDataSource, Sendable {
+struct HTTPTrustZoneDataSource: TrustZoneDataSource, Sendable {
     private let request: URLRequest
     private let session: URLSession
 
@@ -24,7 +24,7 @@ struct HTTPTrustZonesDataSource: TrustZonesDataSource, Sendable {
         return request
     }
 
-    func fetchTrustZones() async throws(TrustZoneError) -> TrustZonesDTO {
+    func fetchTrustZone() async throws(TrustZoneError) -> TrustZoneDTO {
         do {
             let (data, response) = try await session.data(for: request)
 
@@ -36,7 +36,7 @@ struct HTTPTrustZonesDataSource: TrustZonesDataSource, Sendable {
                 throw TrustZoneError.badResponse(response.httpStatusCode)
             }
 
-            return try JSONDecoder().decode(TrustZonesDTO.self, from: data)
+            return try JSONDecoder().decode(TrustZoneDTO.self, from: data)
         } catch let error as TrustZoneError {
             throw error
         } catch {

@@ -1,5 +1,5 @@
 //
-//  CachingExpiringTrustZonesRepository.swift
+//  CachingExpiringTrustZoneRepository.swift
 //  AMI-Preproduction
 //
 //  Created by Nicolas Buquet on 02/12/2026.
@@ -8,20 +8,20 @@
 
 import Foundation
 
-final actor CachingExpiringTrustZonesRepository {
+final actor CachingExpiringTrustZoneRepository {
     private typealias TrustZoneItem = SendableRegex
 
     // swiftlint:disable:next force_try
     private static let fallbackTrustZoneItem: TrustZoneItem = try! .init(Regex(".*\\.gouv\\.fr"))
 
-    private let dataSource: any TrustZonesDataSource
+    private let dataSource: any TrustZoneDataSource
     private var catalog: [TrustZoneItem]?
     private var catalogLoadDate: Date?
     private let catalogTTL: TimeInterval
 
     private var loadTask: Task<[TrustZoneItem], Never>?
 
-    init(dataSource: TrustZonesDataSource, catalogTTL: TimeInterval) {
+    init(dataSource: TrustZoneDataSource, catalogTTL: TimeInterval) {
         self.dataSource = dataSource
         self.catalogTTL = catalogTTL
     }
@@ -51,17 +51,17 @@ final actor CachingExpiringTrustZonesRepository {
         if let catalog {
             return catalog
         }
-        return await fetchTrustZones()
+        return await fetchTrustZone()
     }
 
-    private func fetchTrustZones() async -> [TrustZoneItem] {
+    private func fetchTrustZone() async -> [TrustZoneItem] {
         if let loadTask {
             return await loadTask.value
         }
 
         let loadTask = Task {
             do {
-                let dtos = try await dataSource.fetchTrustZones()
+                let dtos = try await dataSource.fetchTrustZone()
                 let mappedCatalog = Self.map(dtos)
                 catalog = mappedCatalog
                 catalogLoadDate = .now
@@ -80,7 +80,7 @@ final actor CachingExpiringTrustZonesRepository {
         return await loadTask.value
     }
 
-    private static func map(_ dtos: TrustZonesDTO) -> [TrustZoneItem] {
+    private static func map(_ dtos: TrustZoneDTO) -> [TrustZoneItem] {
         let result: [TrustZoneItem] = dtos.trustedUrls.compactMap { dto in
             // Verify Alias pattern is not empty and can initialise a Regex.
             guard !dto.isEmpty,
@@ -99,4 +99,4 @@ final actor CachingExpiringTrustZonesRepository {
     }
 }
 
-extension CachingExpiringTrustZonesRepository: TrustZonesRepository {}
+extension CachingExpiringTrustZoneRepository: TrustZoneRepository {}

@@ -1,5 +1,5 @@
 //
-//  TrustZonesRepository.swift
+//  TrustZoneRepository.swift
 //  AMI-Preproduction
 //
 //  Created by Nicolas Buquet on 02/12/2026.
@@ -8,7 +8,7 @@
 
 import Foundation
 
-nonisolated protocol TrustZonesRepository {
+nonisolated protocol TrustZoneRepository {
     /// Return `true` if URL host matches any item in trust zones.
     func isTrusted(for url: URL) async -> Bool
 }

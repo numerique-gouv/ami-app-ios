@@ -1,5 +1,5 @@
 //
-//  HTTPTrustZonesDataSourceTests.swift
+//  HTTPTrustZoneDataSourceTests.swift
 //
 //  Real data source against a stubbed URLSession (URLProtocol):
 //  status-code mapping and JSON decoding.
@@ -52,14 +52,14 @@ private final class StubURLProtocol: URLProtocol {
     override func stopLoading() {}
 }
 
-@Suite("HTTPTrustZonesDataSource", .serialized)
-struct HTTPTrustZonesDataSourceTests {
+@Suite("HTTPTrustZoneDataSource", .serialized)
+struct HTTPTrustZoneDataSourceTests {
     private let url = URL(string: "https://stub.example/api-utils/trusted_urls")!
 
-    private var dataSource: HTTPTrustZonesDataSource {
+    private var dataSource: HTTPTrustZoneDataSource {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
-        return HTTPTrustZonesDataSource(url: url,
+        return HTTPTrustZoneDataSource(url: url,
                                         session: URLSession(configuration: configuration))
     }
 
@@ -70,7 +70,7 @@ struct HTTPTrustZonesDataSourceTests {
         )
 
         do {
-            let dto = try await dataSource.fetchTrustZones()
+            let dto = try await dataSource.fetchTrustZone()
             #expect(dto.trustedUrls == ["a\\.example", "b\\.gouv\\.fr"])
         } catch {
             Issue.record("Unexpected error: \(error)")
@@ -84,7 +84,7 @@ struct HTTPTrustZonesDataSourceTests {
         )
 
         do {
-            _ = try await dataSource.fetchTrustZones()
+            _ = try await dataSource.fetchTrustZone()
             Issue.record("Expected an error")
         } catch {
             switch error {
@@ -102,7 +102,7 @@ struct HTTPTrustZonesDataSourceTests {
         )
 
         do {
-            _ = try await dataSource.fetchTrustZones()
+            _ = try await dataSource.fetchTrustZone()
             Issue.record("Expected an error")
         } catch {
             guard case .badResponse(nil) = error else {
@@ -119,7 +119,7 @@ struct HTTPTrustZonesDataSourceTests {
         )
 
         do {
-            _ = try await dataSource.fetchTrustZones()
+            _ = try await dataSource.fetchTrustZone()
             Issue.record("Expected an error")
         } catch {
             guard case .unableToFetch = error else {

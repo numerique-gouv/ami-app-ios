@@ -16,7 +16,7 @@ import Foundation
 nonisolated struct TrustZoneFeature {
     private let checkTrustZoneUseCase: CheckTrustZoneUseCase
 
-    init(repository: any Sendable & TrustZonesRepository) {
+    init(repository: any Sendable & TrustZoneRepository) {
         checkTrustZoneUseCase = CheckTrustZoneUseCase(repository: repository)
     }
 }
