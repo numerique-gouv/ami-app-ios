@@ -24,8 +24,6 @@ class HomeViewModel: NSObject {
     /// Dependencies received as parameters or built during initialisation.
     let notificationManager: NotificationManager
     let webViewViewModel: SwiftUIWebView.ViewModel
-    // PromotedUrls Feature
-    var promotedUrls: PromotedUrlsFeature?
 
     // MARK: - States
 
@@ -57,17 +55,12 @@ class HomeViewModel: NSObject {
 
         super.init()
 
-        // PromotedUrls Feature
-        //
-        promotedUrls = PromotedUrlsFeature(catalogProvider: loadUrlAliasedUrls)
-
-        // Now that `self` is initialized, inject HomeViewModel and PromotedUrlsFeature into HomeViewNavigationHandler.
-        navigationHandler.promotedUrls = promotedUrls
+        // Now that `self` is initialized, inject HomeViewModel into HomeViewNavigationHandler.
         navigationHandler.viewModel = self
 
-        userScripts.userLoggedInAction = userLoginActions
-        userScripts.userLoggedOutAction = userLogoutActions
-        userScripts.webappIsReadyAction = webappIsReadyAction
+        userScripts.userLoggedInAction = { [weak self] in self?.userLoginActions() }
+        userScripts.userLoggedOutAction = { [weak self] in self?.userLogoutActions() }
+        userScripts.webappIsReadyAction = { [weak self] in self?.webappIsReadyAction() }
 
         // Set NotificationManager base URL to register the device to AMI backend to allow Push Notifications.
         setNotificationManagerBaseUrl(rootUrl)
@@ -158,9 +151,17 @@ class HomeViewModel: NSObject {
         Task {
             // PromotedUrls Feature
             //
+            // Initialise `promotedUrls` only now to avoid the use of it in early navigation.
+            // Early use would try to load the URL aliases although the script in the page
+            // is not ready.
+            let promotedUrls = PromotedUrlsFeature(catalogProvider: WeakCatalogProvider(self).load)
+
             // Prepare the PromotedUrls Feature viewModel when the web app is ready.
             // This will load the aliased URLs catalog using `loadUrlAliasedUrls` method.
-            await promotedUrls?.viewModel.prepare()
+            await promotedUrls.viewModel.prepare()
+
+            // Now that `promotedUrls` is initialized, inject it into HomeViewNavigationHandler.
+            (webViewViewModel.navigationHandler as? HomeViewNavigationHandler)?.promotedUrls = promotedUrls
         }
     }
 
@@ -310,5 +311,30 @@ extension HomeViewModel: NotificationEventHandler {
         } else {
             AppLog.viewModel.warning("\(AppLog.logHeader(self)) Unable to handle incoming notification event:\t\(event)")
         }
+    }
+}
+
+// Define `WeakCatalogProvider` box to avoid a retain cycle
+// (`load` would capture `self` strongly through the provider).
+//
+// NOTE: the provider must stay a *method reference*, not a closure
+// literal. Swift currently drops the typed-throws clause when
+// converting a closure literal to a typed function type, so
+// `catalogProvider: { [weak self] in … }` fails to compile with
+// "Invalid conversion of thrown error type 'any Error' to
+// 'AliasedUrlsError'".
+private final class WeakCatalogProvider: @unchecked Sendable {
+    private weak var host: HomeViewModel?
+
+    init(_ host: HomeViewModel) {
+        self.host = host
+    }
+
+    @MainActor @Sendable
+    func load() async throws(AliasedUrlsError) -> [AliasedUrlDTO] {
+        guard let host else {
+            throw .invalidPayload
+        }
+        return try await host.loadUrlAliasedUrls()
     }
 }
