@@ -15,6 +15,8 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let specialLinkHandler: any SpecialLinkProtocol
     /// The gate that decides whether a destination URL belongs to a trusted zone.
     let trustZoneGate: any TrustZoneGate
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
+    weak var promotedUrls: PromotedUrlsFeature?
     /// Weak reference to the view model, injected after `init` (the view
     /// model owns this handler; a strong reference would be a cycle).
     weak var viewModel: ServiceViewModel?
