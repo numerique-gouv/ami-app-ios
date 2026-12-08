@@ -19,7 +19,7 @@ enum DependencyContainer {
     /// It publishes notification events to the unique RootViewModel that handles them.
     private static let notificationEventObserverFeature = NotificationEventObserverFeature(publisher: NotificationEventPublisherDataModule.makePublisher())
     /// The notification manager that forwards received notifications to a Notification Events Publisher.
-    private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher)
+    private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher, session: sessionManager.session)
     /// This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
 
