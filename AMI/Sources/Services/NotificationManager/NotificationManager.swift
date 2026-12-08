@@ -26,7 +26,11 @@ class NotificationManager: NSObject {
 
     private let eventPublisher: any NotificationEventPublisher & Sendable
 
-    required init(eventPublisher: any NotificationEventPublisher & Sendable) {
+    private let registerDevice: RegisterDevice
+
+    required init(registerDevice: RegisterDevice,
+                  eventPublisher: any NotificationEventPublisher & Sendable) {
+        self.registerDevice = registerDevice
         self.eventPublisher = eventPublisher
     }
 
@@ -78,9 +82,9 @@ class NotificationManager: NSObject {
 
         /// Execute `registerDevice` task in background job.
         Task(priority: .background) {
-            await RegisterDevice().registerDevice(baseUrl: baseUrl,
-                                                  apnsToken: apnsToken,
-                                                  userAuthenticationToken: userAuthenticationToken)
+            await registerDevice.registerDevice(baseUrl: baseUrl,
+                                                apnsToken: apnsToken,
+                                                userAuthenticationToken: userAuthenticationToken)
         }
     }
 }

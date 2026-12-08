@@ -26,11 +26,6 @@ extension SwiftUIWebView {
         let refererUrl: URL?
         private let userScripts: WebViewUserScripts?
         let allowsBackForwardNavigationGestures: Bool
-        #if DEBUG
-            // Property `acceptSelfSignedCertificate` that can be set to TRUE
-            // when debugging against a local backend server using a self-signed certificate.
-            var acceptSelfSignedCertificate = false
-        #endif
         /// Protocol used to decide how to handle web links to new window ("target=_blank")
         /// By default, links open in current webview.
         weak var navigateToNewWindowManager: WebViewNavigateToNewWindow?
@@ -263,16 +258,7 @@ extension SwiftUIWebView.ViewModel: @MainActor WKNavigationDelegate {
 
     func webView(_ webView: WKWebView,
                  respondTo challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
-        #if DEBUG
-            if acceptSelfSignedCertificate,
-               challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
-               let serverTrust = challenge.protectionSpace.serverTrust {
-                let credential = URLCredential(trust: serverTrust)
-                return (.useCredential, credential)
-            }
-        #endif
-
-        return (.performDefaultHandling, nil)
+        await navigationHandler.evaluateAuthChallenge(challenge: challenge)
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
@@ -329,7 +315,7 @@ extension SwiftUIWebView.ViewModel: WKUIDelegate {
         case .currentWebView:
             webView.load(URLRequest(url: destinationUrl))
         case .newWebView:
-            navigateToNewWindowManager.loadInNewWebView(url: destinationUrl)
+            navigateToNewWindowManager.loadInNewWebView(url: destinationUrl, certificatePinning: nil)
         case .externalBrowser:
             UIApplication.shared.open(destinationUrl, options: [:], completionHandler: nil)
         }

@@ -21,11 +21,13 @@ class ServiceViewModel: NSObject {
 
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
+         certificatePinning: CertificatePinningFeature?,
          refererUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
          backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
+                                                             certificatePinning: certificatePinning,
                                                              specialLinkHandler: specialLinkHandler)
         let defaultNavigationState = DefaultWebViewNavigationState()
 

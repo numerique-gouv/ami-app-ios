@@ -14,6 +14,8 @@ import WebKit
 class ReviewAppsListViewModel: NSObject {
     let rootUrl = Config.shared.BASE_URL // This root URL is always the same. No need to make it a parameter.
     let websiteDataStore: WKWebsiteDataStore
+    /// The Certificate Pinning Feature for inited HomeView
+    let certificatePinning: CertificatePinningFeature?
     let specialLinkHandler: any SpecialLinkProtocol
     let notificationManager: NotificationManager
     var reviewApps: [ReviewApp] = []
@@ -21,9 +23,11 @@ class ReviewAppsListViewModel: NSObject {
     var selectedReviewAppViewModel: HomeViewModel?
 
     init(websiteDataStore: WKWebsiteDataStore,
+         certificatePinning: CertificatePinningFeature?,
          specialLinkHandler: any SpecialLinkProtocol,
          notificationManager: NotificationManager) {
         self.websiteDataStore = websiteDataStore
+        self.certificatePinning = certificatePinning
         self.specialLinkHandler = specialLinkHandler
         self.notificationManager = notificationManager
         super.init()
@@ -36,6 +40,7 @@ class ReviewAppsListViewModel: NSObject {
     func selectReviewApp(reviewApp: ReviewApp) {
         selectedReviewAppViewModel = HomeViewModel(rootUrl: reviewApp.url,
                                                    websiteDataStore: websiteDataStore,
+                                                   certificatePinning: certificatePinning,
                                                    specialLinkHandler: specialLinkHandler,
                                                    notificationManager: notificationManager)
     }
