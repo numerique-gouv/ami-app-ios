@@ -6,7 +6,6 @@
 //  Copyright © 2026 DINUM. All rights reserved.
 //
 
-
 /// Wire format of the trust zone catalog.
 ///
 /// Each item is a **regular expression**: a URL host is trusted when it
