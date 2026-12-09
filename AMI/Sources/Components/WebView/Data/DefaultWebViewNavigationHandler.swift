@@ -14,7 +14,7 @@ final class DefaultWebViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
     /// The promoted urls feature of the webview.
     var promotedUrls: PromotedUrlsFeature?
-    /// The
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
 
     init(rootUrl: URL, promotedUrls: PromotedUrlsFeature? = nil, specialLinkHandler: any SpecialLinkProtocol) {

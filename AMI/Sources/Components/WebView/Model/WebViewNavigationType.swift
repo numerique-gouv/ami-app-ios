@@ -48,6 +48,7 @@ extension WebViewNavigationType: CustomStringConvertible {
         case let .otherDomain(url): "otherDomain(\"\(url)\")"
         case .downloadLink: "downloadLink"
         case let .specialLink(link): "specialLink(\"\(link)\")"
+        case let .interceptedLink(link): "interceptedLink(\"\(link)\")"
         }
     }
 }

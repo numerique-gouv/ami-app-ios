@@ -11,7 +11,9 @@ import WebKit
 
 final class HomeViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
+    /// The promoted urls feature of the webview.
     var promotedUrls: PromotedUrlsFeature?
     weak var viewModel: HomeViewModel?
 
@@ -98,6 +100,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         case .otherDomain: .cancel
         case .downloadLink: .download
         case .specialLink: .cancel
+        case .interceptedLink: .cancel
         }
     }
 
