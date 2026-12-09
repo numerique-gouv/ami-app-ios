@@ -238,7 +238,7 @@ extension SwiftUIWebView.ViewModel: @MainActor WKNavigationDelegate {
                  preferences: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
         let navigationType = await navigationHandler.navigationType(for: navigationAction)
 
-        navigationHandler.prepareNavigation(to: navigationType)
+        await navigationHandler.prepareNavigation(to: navigationType)
 
         let navigationPolicy = await navigationHandler.policy(for: navigationType)
 

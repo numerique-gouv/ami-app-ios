@@ -41,9 +41,11 @@ class HomeViewModel: NSObject {
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
+         untrackedProcedureFeature: UntrackedProcedureFeature,
          notificationManager: NotificationManager) {
         let navigationHandler = HomeViewNavigationHandler(rootUrl: rootUrl,
-                                                          specialLinkHandler: specialLinkHandler)
+                                                          specialLinkHandler: specialLinkHandler,
+                                                          untrackedProcedureFeature: untrackedProcedureFeature)
         let userScripts = HomeUserScripts()
         let webViewViewModel = SwiftUIWebView.ViewModel(rootUrl: rootUrl,
                                                         websiteDataStore: websiteDataStore,

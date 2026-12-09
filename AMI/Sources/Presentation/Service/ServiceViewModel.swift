@@ -17,12 +17,15 @@ class ServiceViewModel: NSObject {
 
     let webViewViewModel: SwiftUIWebView.ViewModel
 
+    private let isUntrackedProcedure: Bool?
+
     var backToAmiViewAction: BackToAmiViewAction?
 
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          refererUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
+         isUntrackedProcedure: Bool?,
          backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
@@ -37,6 +40,7 @@ class ServiceViewModel: NSObject {
                                                         refererUrl: refererUrl,
                                                         initialUserScripts: userScripts)
         self.webViewViewModel = webViewViewModel
+        self.isUntrackedProcedure = isUntrackedProcedure
         self.backToAmiViewAction = backToAmiViewAction
 
         super.init()

@@ -12,19 +12,22 @@ import WebKit
 @MainActor
 @Observable
 class ReviewAppsListViewModel: NSObject {
-    let rootUrl = Config.shared.BASE_URL // This root URL is always the same. No need to make it a parameter.
-    let websiteDataStore: WKWebsiteDataStore
-    let specialLinkHandler: any SpecialLinkProtocol
-    let notificationManager: NotificationManager
+    private let rootUrl = Config.shared.BASE_URL // This root URL is always the same. No need to make it a parameter.
+    private let websiteDataStore: WKWebsiteDataStore
+    private let specialLinkHandler: any SpecialLinkProtocol
+    private let untrackedProcedureFeature: UntrackedProcedureFeature
+    private let notificationManager: NotificationManager
     var reviewApps: [ReviewApp] = []
 
     var selectedReviewAppViewModel: HomeViewModel?
 
     init(websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
+         untrackedProcedureFeature: UntrackedProcedureFeature,
          notificationManager: NotificationManager) {
         self.websiteDataStore = websiteDataStore
         self.specialLinkHandler = specialLinkHandler
+        self.untrackedProcedureFeature = untrackedProcedureFeature
         self.notificationManager = notificationManager
         super.init()
 
@@ -37,6 +40,7 @@ class ReviewAppsListViewModel: NSObject {
         selectedReviewAppViewModel = HomeViewModel(rootUrl: reviewApp.url,
                                                    websiteDataStore: websiteDataStore,
                                                    specialLinkHandler: specialLinkHandler,
+                                                   untrackedProcedureFeature: untrackedProcedureFeature,
                                                    notificationManager: notificationManager)
     }
 

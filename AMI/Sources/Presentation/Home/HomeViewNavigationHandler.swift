@@ -13,11 +13,15 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
     let specialLinkHandler: any SpecialLinkProtocol
     var promotedUrls: PromotedUrlsFeature?
+    private let untrackedProcedureFeature: UntrackedProcedureFeature
     weak var viewModel: HomeViewModel?
 
-    init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL,
+         specialLinkHandler: any SpecialLinkProtocol,
+         untrackedProcedureFeature: UntrackedProcedureFeature) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
+        self.untrackedProcedureFeature = untrackedProcedureFeature
     }
 
     /// Returns the navigation type decided from the navigation action.
@@ -103,7 +107,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
 
     /// Called before starting the navigation to destination.
     @MainActor
-    func prepareNavigation(to destination: WebViewNavigationType) {
+    func prepareNavigation(to destination: WebViewNavigationType) async {
         guard let viewModel else {
             return
         }
@@ -127,10 +131,12 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         case .oidcDomain:
             viewModel.showBackButton = true
         case let .otherDomain(domainUrl):
+            let isUntrackedProcedure = await untrackedProcedureFeature.isUntracked(for: domainUrl)
             viewModel.selectedDestination = ServiceLinkViewModel(destinationUrl: domainUrl,
                                                                  dataStore: webViewViewModel.configuration.websiteDataStore,
                                                                  sourceUrl: webViewViewModel.webView?.url,
-                                                                 specialLinkHandler: specialLinkHandler) { [weak viewModel] in
+                                                                 specialLinkHandler: specialLinkHandler,
+                                                                 isUntrackedProcedure: isUntrackedProcedure) { [weak viewModel] in
                 viewModel?.backToAmiViewAction()
             }
         default:

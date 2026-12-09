@@ -23,6 +23,9 @@ enum DependencyContainer {
     /// This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
 
+    private static let untrackedProcedureFeature = UntrackedProcedureFeature(url: Config.shared.BASE_URL.appendingPathComponent("api-utils/service-urls-without-followup"),
+                                                                             session: URLSession.shared)
+
     /// ViewModel used by `SwiftUIWebView` preview in Xcode.
     static func makeSimulatorPreviewSwiftUIWebViewModel() -> SwiftUIWebView.ViewModel {
         let rootUrl = URL(string: "https://numerique.gouv.fr")!
@@ -47,13 +50,15 @@ enum DependencyContainer {
         HomeViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
                       websiteDataStore: .nonPersistent(),
                       specialLinkHandler: specialLinkHandler,
+                      untrackedProcedureFeature: untrackedProcedureFeature,
                       notificationManager: notificationManager)
     }
 
     static func makePreviewServiceViewModel() -> ServiceViewModel {
         ServiceViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
                          websiteDataStore: .nonPersistent(),
-                         specialLinkHandler: specialLinkHandler) {
+                         specialLinkHandler: specialLinkHandler,
+                         isUntrackedProcedure: true) {
             AppLog.viewModel.log("\(AppLog.logHeader()) Back to home called")
         }
     }
@@ -72,6 +77,7 @@ enum DependencyContainer {
             let homeViewModel = HomeViewModel(rootUrl: Config.shared.BASE_URL,
                                               websiteDataStore: commonWebsiteDataStore,
                                               specialLinkHandler: specialLinkHandler,
+                                              untrackedProcedureFeature: untrackedProcedureFeature,
                                               notificationManager: notificationManager)
             return RootViewModel(viewModel: homeViewModel,
                                  eventsSource: notificationEventObserverFeature.makeEventsSource())
@@ -82,6 +88,7 @@ enum DependencyContainer {
         static func makeRootViewModel() -> RootViewModel<ReviewAppsListViewModel> {
             let reviewAppsListViewModel = ReviewAppsListViewModel(websiteDataStore: commonWebsiteDataStore,
                                                                   specialLinkHandler: specialLinkHandler,
+                                                                  untrackedProcedureFeature: untrackedProcedureFeature,
                                                                   notificationManager: notificationManager)
             return RootViewModel(viewModel: reviewAppsListViewModel,
                                  eventsSource: notificationEventObserverFeature.makeEventsSource())
@@ -90,6 +97,7 @@ enum DependencyContainer {
         static func makePreviewReviewAppsListViewModel() -> ReviewAppsListViewModel {
             ReviewAppsListViewModel(websiteDataStore: .nonPersistent(),
                                     specialLinkHandler: specialLinkHandler,
+                                    untrackedProcedureFeature: untrackedProcedureFeature,
                                     notificationManager: notificationManager)
         }
 

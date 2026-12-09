@@ -32,5 +32,5 @@ protocol WebViewNavigationHandler: AnyObject {
     func policy(for navigationType: WebViewNavigationType) async -> WebViewNavigationPolicy
 
     /// Called before starting the navigation to destination.
-    func prepareNavigation(to destination: WebViewNavigationType)
+    func prepareNavigation(to destination: WebViewNavigationType) async
 }
