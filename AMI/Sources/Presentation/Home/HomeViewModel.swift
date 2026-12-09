@@ -59,6 +59,7 @@ class HomeViewModel: NSObject {
         userScripts.userLoggedInAction = { [weak self] in self?.userLoginActions() }
         userScripts.userLoggedOutAction = { [weak self] in self?.userLogoutActions() }
         userScripts.webappIsReadyAction = { [weak self] in self?.webappIsReadyAction() }
+        userScripts.presentNotificationsActivationDialogAction = { [weak self] in self?.presentNotificationsActivationDialog() }
 
         // Install webSocket regenerate event script.
         webViewViewModel.addUserScripts(userScripts: HomeWebSocketScripts())

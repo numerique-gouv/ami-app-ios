@@ -165,6 +165,7 @@ extension HomeUserScripts: WebViewUserScripts {
             case .webappBridgeReady:
                 webappIsReadyAction?()
             case .showPushNotificationConsentDialog:
+                // The web application checked that notifications activation need to be proposed.
                 presentNotificationsActivationDialogAction?()
             default:
                 break
