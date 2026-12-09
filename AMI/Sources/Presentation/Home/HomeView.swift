@@ -63,7 +63,7 @@ struct HomeView: View {
                 toolbarBackButton
             }
             .sheet(isPresented: $viewModel.isPresentingSettings) {
-                SettingsView(viewModel: viewModel.makeNotificationsSettingsViewViewModel())
+                SettingsView(viewModel: viewModel.makeSettingsViewModel())
             }
             .customDialog(isPresented: $viewModel.isPresentingNotificationsActivationDialog) {
                 HomeActivateNotificationsDialog(

@@ -76,8 +76,6 @@ class HomeViewModel: NSObject {
             let nativeAppStateScript = await HomeNativeAppStateScripts()
             webViewViewModel.addUserScripts(userScripts: nativeAppStateScript)
 
-            modelIsFullyConfigured = true
-
             // Load initial page now that viewModel is fully ready.
             loadInitialPage()
         }
