@@ -70,6 +70,8 @@ struct AMIApp: App {
             mainContent
                 // Define global view hierarchy accent color like this because this color is defined externaly.
                 .tint(.dsfrAccentColor)
+                // Disable Dark mode for now.
+                .preferredColorScheme(.light)
         }
     }
 }
