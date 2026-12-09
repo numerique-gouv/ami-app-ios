@@ -23,7 +23,7 @@ nonisolated struct UrlRewriteRule: Sendable {
     let params: KeyValuePairs<String, String>
 
     /// Pre-compiled `hostPattern` (case-insensitive), matched whole.
-    private let hostRegex: Regex<AnyRegexOutput>
+    private let hostRegex: SendableRegex
 
     /// Creates a rule, compiling `hostPattern`.
     ///
@@ -33,12 +33,12 @@ nonisolated struct UrlRewriteRule: Sendable {
     init(hostPattern: String, params: KeyValuePairs<String, String>) throws {
         self.hostPattern = hostPattern
         self.params = params
-        hostRegex = try Regex(hostPattern).ignoresCase()
+        hostRegex = try SendableRegex(Regex(hostPattern).ignoresCase())
     }
 
     /// Whole-host, case-insensitive match (a pattern can opt into
     /// case-sensitivity with an inline `(?-i)` flag).
     func matches(host: String) -> Bool {
-        host.wholeMatch(of: hostRegex) != nil
+        host.wholeMatch(of: hostRegex.regex) != nil
     }
 }

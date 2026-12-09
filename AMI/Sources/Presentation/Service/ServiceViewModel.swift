@@ -26,7 +26,10 @@ class ServiceViewModel: NSObject {
          backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
-                                                             specialLinkHandler: specialLinkHandler)
+                                                             specialLinkHandler: specialLinkHandler,
+                                                             // UrlInterception Feature
+                                                             //
+                                                             urlInterception: UrlInterceptionFeature())
         let defaultNavigationState = DefaultWebViewNavigationState()
 
         let userScripts = ServiceViewUserScripts()

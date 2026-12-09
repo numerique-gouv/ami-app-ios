@@ -58,7 +58,7 @@ public final class UrlInterceptionFeature {
         try! [
             // .init(hostPattern: "shop\\.example\\.com", params: ["src": "app", "v": "1"]),
             // .init(hostPattern: "docs\\.example\\.com", params: ["ref": "ios"]),
-            .init(hostPattern: "(.+\\.)?service-public\\.gouv\\.fr", params: ["view": "mobile"]),
+            .init(hostPattern: "(?:.+\\.)?service-public\\.gouv\\.fr", params: ["view": "mobile"]),
             .init(hostPattern: "www\\.masecurite-form\\.pp\\.gendarmerie\\.interieur\\.gouv\\.fr", params: ["view": "mobile"]),
         ]
     }

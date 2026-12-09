@@ -11,9 +11,11 @@ import WebKit
 
 final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
     // UrlInterception Feature
     private let urlInterception: UrlInterceptionFeature
+    // Required by protocol, but not used here (it is for web application promoted urls only).
     var promotedUrls: PromotedUrlsFeature?
 
     init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol, urlInterception: UrlInterceptionFeature) {
@@ -72,6 +74,7 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         case .otherDomain: .allow // Service webview is allowed to navigate to other domain.
         case .downloadLink: .download
         case .specialLink: .cancel
+        case .interceptedLink: .cancel
         }
     }
 
