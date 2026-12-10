@@ -1,5 +1,5 @@
 //
-//  DelayedTrueUntrackedProcedureRepository.swift
+//  DelayedValueUntrackedProcedureRepository.swift
 //  AMI-xcodegen
 //
 //  Created by Nicolas Buquet on 10/12/2026.
@@ -8,17 +8,19 @@
 
 import Foundation
 
-struct DelayedTrueUntrackedProcedureRepository {
+struct DelayedValueUntrackedProcedureRepository {
     private let delay: Duration
+    private let value: Bool
 
-    init(delay: Duration) {
+    init(delay: Duration, value: Bool) {
         self.delay = delay
+        self.value = value
     }
 }
 
-extension DelayedTrueUntrackedProcedureRepository: UntrackedProcedureRepository {
+extension DelayedValueUntrackedProcedureRepository: UntrackedProcedureRepository {
     func isUntracked(for url: URL) async throws(UntrackedProcedureError) -> Bool {
         try? await Task.sleep(for: delay)
-        return true
+        return value
     }
 }

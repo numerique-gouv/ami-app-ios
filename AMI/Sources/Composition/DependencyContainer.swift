@@ -92,7 +92,7 @@ extension DependencyContainer {
                              websiteDataStore: .nonPersistent(),
                              specialLinkHandler: specialLinkHandler,
                              // Use a fake repository that awaits 2 seconds before always returning `true`.
-                             untrackedProcedureFeature: UntrackedProcedureFeature(repository: DelayedTrueUntrackedProcedureRepository(delay: .seconds(2.0)))) {
+                             untrackedProcedureFeature: UntrackedProcedureFeature(repository: DelayedValueUntrackedProcedureRepository(delay: .seconds(2.0), value: true))) {
                 AppLog.viewModel.log("\(AppLog.logHeader()) Back to home called")
             }
         }
