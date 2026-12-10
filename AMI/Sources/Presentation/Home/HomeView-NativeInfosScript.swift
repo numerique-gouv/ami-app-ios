@@ -56,7 +56,7 @@ class HomeNativeInfosScripts {
         let infos = NativeInfos(
             platform: "ios",
             // Concatenate version informations in a single string for display in web application.
-            version: "ios \(AppBundle.version) (\(AppBundle.build))\(environmentPrefix)\(environement)",
+            version: "\(AppBundle.version) (\(AppBundle.build))\(environmentPrefix)\(environement)",
             device_id: deviceID,
             promoted_url_aliases: PromotedAliases.allCases.map(\.rawValue)
         )
