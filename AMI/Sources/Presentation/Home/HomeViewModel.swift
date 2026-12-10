@@ -16,8 +16,6 @@ import WebKit
 class HomeViewModel: NSObject {
     /// The name of the cookie containing the authentication token.
     private static let AUTHENTICATION_COOKIE_NAME = "token"
-    /// Don't present Onboarding panel more than once a day.
-    private static let MINIMUM_TIME_IMTERVAL_BETWEEN_ONBOARDING_NOTIFICATION = Double(24 * 60 * 60)
 
     // MARK: - Dependencies
 
@@ -28,13 +26,11 @@ class HomeViewModel: NSObject {
     // MARK: - States
 
     /// Flags observed by View to update its state
-    var showSettings = false
-    var isPresentingOnboardingView = false
+    var isPresentingSettings = false
+    var isPresentingNotificationsActivationDialog = false
     var selectedDestination: ServiceLinkViewModel?
     // Temporarily display back button when on OIDC page.
     var showBackButton = false
-
-    private var lastOnboardingPresentationTime = Date.distantPast
 
     // MARK: - Init
 
@@ -61,6 +57,7 @@ class HomeViewModel: NSObject {
         userScripts.userLoggedInAction = { [weak self] in self?.userLoginActions() }
         userScripts.userLoggedOutAction = { [weak self] in self?.userLogoutActions() }
         userScripts.webappIsReadyAction = { [weak self] in self?.webappIsReadyAction() }
+        userScripts.presentNotificationsActivationDialogAction = { [weak self] in self?.presentNotificationsActivationDialog() }
 
         // Install webSocket regenerate event script.
         webViewViewModel.addUserScripts(userScripts: HomeWebSocketScripts())
@@ -73,6 +70,10 @@ class HomeViewModel: NSObject {
             // It can't be called directly from `init`.
             let nativeInfosScript = await HomeNativeInfosScripts()
             webViewViewModel.addUserScripts(userScripts: nativeInfosScript)
+
+            // Inject script presenting application state (like Push Notifications activation) to web application.
+            let nativeAppStateScript = await HomeNativeAppStateScripts()
+            webViewViewModel.addUserScripts(userScripts: nativeAppStateScript)
 
             // Load initial page now that viewModel is fully ready.
             loadInitialPage()
@@ -131,19 +132,12 @@ class HomeViewModel: NSObject {
             // Set NotificationManager `userAuthenticationToken` now we have it
             // because a token renew can happen anytime if user already allowed notifications.
             setNotificationManagerUserAuthentificationToken(userAuthenticationToken)
-
-            // Now that user is logged and we have its authentication token, we can proceed to
-            // check its notification status and register to backend if needed.
-            await checkNotificationStatus()
         }
     }
 
     private func userLogoutActions() {
         // Reset NotificationManager `userAuthenticationToken`.
         resetNotificationManagerUserAuthentificationToken()
-
-        // Reset Notification status check when on logout to recheck it on next login.
-        resetLastOnboardingPresentationTime()
 
         Task { @MainActor in
             // Remove all session data to avoid reusing automatically them on next connection.
@@ -154,6 +148,12 @@ class HomeViewModel: NSObject {
 
     private func webappIsReadyAction() {
         Task {
+            // Push the current value whenever the web app reports itself ready, so a
+            // fresh document (page reload or web process crash) gets the actual value
+            // instead of the one baked in at web view setup (see
+            // `SwiftUIWebView.ViewModel.webViewWebContentProcessDidTerminate`).
+            await updateNativeAppStatePushNotificationEnabled()
+
             // PromotedUrls Feature
             //
             // Initialise `promotedUrls` only now to avoid the use of it in early navigation.
@@ -170,54 +170,11 @@ class HomeViewModel: NSObject {
         }
     }
 
-    // MARK: - Onboarding (allow push notifications) panel presentation management
-
-    /// Check if Push Notifications are allowed and present Onboarding panel if necessary.
-    /// Called by `userLoginAction`.
-    private func checkNotificationStatus() async {
-        var shouldPresentOnboardingView = false
-
-        switch await NotificationStatus.notificationsAuthorizationStatus() {
-        case .notDetermined:
-            // User logged event is called too often.
-            // Only check Notifications Status once par session.
-            shouldPresentOnboardingView = lastOnboardingPresentationTimeIsExpired()
-        case .denied:
-            // No need to present Onboarding view: user already made its choice.
-            break
-        case .authorized, .provisional, .ephemeral:
-            // Always call `registerForRemoteNotifications` to refresh Apns token if necessary.
-            // Apple recommends it ("Each time your app launches, it must register with APNs")
-            //   https://developer.apple.com/library/archive/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/HandlingRemoteNotifications.html
-            await MainActor.run {
-                UIApplication.shared.registerForRemoteNotifications()
-            }
-        @unknown default:
-            AppLog.viewModel.warning("\(AppLog.logHeader(self)) Unknown Notification Authorization Status")
-        }
-
-        // Only check Notifications Status once par session.
-        guard shouldPresentOnboardingView else {
-            return
-        }
-        setLastOnboardingPresentationTimeToNow()
-
-        Task { @MainActor in
-            isPresentingOnboardingView = true
-        }
+    private func presentNotificationsActivationDialog() {
+        isPresentingNotificationsActivationDialog = true
     }
 
-    private func lastOnboardingPresentationTimeIsExpired() -> Bool {
-        Date.now.timeIntervalSince(lastOnboardingPresentationTime) > Self.MINIMUM_TIME_IMTERVAL_BETWEEN_ONBOARDING_NOTIFICATION
-    }
-
-    private func setLastOnboardingPresentationTimeToNow() {
-        lastOnboardingPresentationTime = .now
-    }
-
-    private func resetLastOnboardingPresentationTime() {
-        lastOnboardingPresentationTime = .distantPast
-    }
+    // MARK: - Notifications (allow push notifications) management
 
     private func setNotificationManagerBaseUrl(_ url: URL) {
         notificationManager.setBaseUrl(url)
@@ -245,6 +202,17 @@ class HomeViewModel: NSObject {
         }
     }
 
+    /// Dismiss the Notifications activation dialog and presents the Settings sheet.
+    func confirmActivateNotificationsDialog() {
+        isPresentingNotificationsActivationDialog = false
+        isPresentingSettings = true
+    }
+
+    /// Dismiss the Notifications activation dialog.
+    func cancelActivateNotificationsDialog() {
+        isPresentingNotificationsActivationDialog = false
+    }
+
     // MARK: - WebSocket
 
     /// Emit javascript event `ami:regenerate-websocket` to inform webview websocket should be regenerated.
@@ -253,6 +221,16 @@ class HomeViewModel: NSObject {
             try await webViewViewModel.webView?.evaluateJavaScript(HomeWebSocketScripts.javascriptToEmitRegenerateEvent())
         } catch {
             AppLog.viewModel.notice("\(AppLog.logHeader(self)) Error sending javascript event `ami:regenerate-websocket`: \(error)")
+        }
+    }
+
+    /// Pushes the current push-notification state to the web app's `NativeAppState.pushNotificationEnabled`.
+    func updateNativeAppStatePushNotificationEnabled() async {
+        let pushNotificationEnabled = await NotificationStatus.isEnabled()
+        do {
+            try await webViewViewModel.webView?.evaluateJavaScript(HomeNativeAppStateScripts.javascriptToUpdatePushNotificationEnabled(pushNotificationEnabled))
+        } catch {
+            AppLog.viewModel.notice("\(AppLog.logHeader(self)) Error updating NativeAppState `pushNotificationEnabled`: \(error)")
         }
     }
 
@@ -266,22 +244,6 @@ class HomeViewModel: NSObject {
                 await self.webViewViewModel.localStorageManager?.writeInLocalStorage(key: "notifications_enabled", value: "\(newValue)")
             }
         })
-    }
-
-    /// Builds the view model for the onboarding panel.
-    func makeOnboardingViewModel() -> OnboardingViewModel {
-        let onboardingViewModel = OnboardingViewModel(notificationManager: notificationManager)
-        onboardingViewModel.eventReceiver = { event in
-            switch event {
-            case .isDismissed:
-                // Go back to root URL (to leave web page)
-                Task { @MainActor in
-                    self.webViewViewModel.goBackToRootUrl()
-                    self.isPresentingOnboardingView = false
-                }
-            }
-        }
-        return onboardingViewModel
     }
 
     // MARK: - Helpers

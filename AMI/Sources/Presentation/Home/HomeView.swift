@@ -10,8 +10,8 @@ import SwiftUI
 import WebKit
 
 struct HomeView: View {
-    @Environment(\.dismiss) var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dismiss) var dismiss
     @Bindable var viewModel: HomeViewModel
 
     init(viewModel: HomeViewModel) {
@@ -61,11 +61,14 @@ struct HomeView: View {
             .toolbar {
                 toolbarBackButton
             }
-            .sheet(isPresented: $viewModel.showSettings) {
+            .sheet(isPresented: $viewModel.isPresentingSettings) {
                 SettingsView(viewModel: viewModel.makeSettingsViewModel())
             }
-            .sheet(isPresented: $viewModel.isPresentingOnboardingView) {
-                OnboardingView(viewModel: viewModel.makeOnboardingViewModel())
+            .customDialog(isPresented: $viewModel.isPresentingNotificationsActivationDialog) {
+                HomeActivateNotificationsDialog(
+                    confirmAction: { viewModel.confirmActivateNotificationsDialog() },
+                    cancelAction: { viewModel.cancelActivateNotificationsDialog() }
+                )
             }
             .navigationTitle(AMIL10n.amiTitle)
             .navigationBarHidden(true)
@@ -76,7 +79,10 @@ struct HomeView: View {
                 switch newPhase {
                 case .active:
                     Task {
-                        // Application did become active again. Relaunch websocket if necessary.
+                        // Application did become active again.
+                        // 1. Live update NativeAppState variable `pushNotificationEnabled` when coming back from iOS settings.
+                        await viewModel.updateNativeAppStatePushNotificationEnabled()
+                        // 2. Relaunch websocket if necessary.
                         await viewModel.emitRegenerateWebSocketEvent()
                     }
                 case .inactive, .background:

@@ -1,5 +1,5 @@
 //
-//  HomeView-UserScripts.swift
+//  HomeUserScripts.swift
 //  AMI-Production
 //
 //  Created by Nicolas Buquet on 13/02/2026.
@@ -21,19 +21,20 @@ class HomeUserScripts {
     enum Event: String {
         case userLoggedIn = "user_logged_in"
         case userLoggedOut = "user_logged_out"
-        case notificationPermissionRequested = "notification_permission_requested"
-        case notificationPermissionRemoved = "notification_permission_removed"
         case webappBridgeReady
+        case showPushNotificationConsentDialog = "show_push_notification_consent_dialog"
     }
 
     typealias UserLoggedInAction = () -> Void
     typealias UserLoggedOutAction = () -> Void
     typealias WebappIsReadyAction = () -> Void
+    typealias PresentNotificationsActivationAction = () -> Void
 
     var scripts: [UserScript]
     var userLoggedInAction: UserLoggedInAction?
     var userLoggedOutAction: UserLoggedOutAction?
     var webappIsReadyAction: WebappIsReadyAction?
+    var presentNotificationsActivationDialogAction: PresentNotificationsActivationAction?
 
     required init() {
         scripts = [
@@ -161,12 +162,11 @@ extension HomeUserScripts: WebViewUserScripts {
                 userLoggedInAction?()
             case .userLoggedOut:
                 userLoggedOutAction?()
-            case .notificationPermissionRequested:
-                NotificationStatus.requestPermission()
-            case .notificationPermissionRemoved:
-                NotificationStatus.openSettings()
             case .webappBridgeReady:
                 webappIsReadyAction?()
+            case .showPushNotificationConsentDialog:
+                // The web application checked that notifications activation need to be proposed.
+                presentNotificationsActivationDialogAction?()
             default:
                 break
             }

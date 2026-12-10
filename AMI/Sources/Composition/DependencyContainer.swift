@@ -62,10 +62,6 @@ enum DependencyContainer {
         SettingsViewModel(notificationManager: notificationManager)
     }
 
-    static func makePreviewOnboardingViewModel() -> OnboardingViewModel {
-        OnboardingViewModel(notificationManager: notificationManager)
-    }
-
     #if IS_AMI_PRODUCTION || IS_AMI_PREPRODUCTION
 
         static func makeRootViewModel() -> RootViewModel<HomeViewModel> {
