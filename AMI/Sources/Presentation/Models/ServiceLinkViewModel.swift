@@ -24,7 +24,7 @@ struct ServiceLinkViewModel {
          dataStore: WKWebsiteDataStore,
          sourceUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
-         isUntrackedProcedure: Bool?,
+         untrackedProcedureFeature: UntrackedProcedureFeature,
          destinationViewDismissedAction: DismissedAction?) {
         self.destinationUrl = destinationUrl
         self.dataStore = dataStore
@@ -35,7 +35,7 @@ struct ServiceLinkViewModel {
                                  websiteDataStore: dataStore,
                                  refererUrl: sourceUrl,
                                  specialLinkHandler: specialLinkHandler,
-                                 isUntrackedProcedure: isUntrackedProcedure,
+                                 untrackedProcedureFeature: untrackedProcedureFeature,
                                  backToAmiViewAction: destinationViewDismissedAction)
     }
 }

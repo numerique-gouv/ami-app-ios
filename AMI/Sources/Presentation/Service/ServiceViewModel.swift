@@ -15,8 +15,9 @@ import WebKit
 class ServiceViewModel: NSObject {
     typealias BackToAmiViewAction = () -> Void
 
+    private let untrackedProcedureFeature: UntrackedProcedureFeature
     // Untracked banner display state
-    private let isUntrackedProcedure: Bool
+    private var isUntrackedProcedure = false // Can toggle to `true` after check by `UntrackedProcedureFeature`.
     private var isUntrackedBannerClosedByUser = false
 
     let webViewViewModel: SwiftUIWebView.ViewModel
@@ -26,7 +27,7 @@ class ServiceViewModel: NSObject {
          websiteDataStore: WKWebsiteDataStore,
          refererUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
-         isUntrackedProcedure: Bool?,
+         untrackedProcedureFeature: UntrackedProcedureFeature,
          backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
@@ -41,13 +42,32 @@ class ServiceViewModel: NSObject {
                                                         refererUrl: refererUrl,
                                                         initialUserScripts: userScripts)
         self.webViewViewModel = webViewViewModel
-        // If untracked procedure state is undefined, consider the procedure can be tracked.
-        self.isUntrackedProcedure = isUntrackedProcedure ?? false
+        self.untrackedProcedureFeature = untrackedProcedureFeature
         self.backToAmiViewAction = backToAmiViewAction
 
         super.init()
 
+        asyncCheckUntrackedProcedureStatus(for: rootUrl)
+
         AppLog.viewModel.debug("\(AppLog.logHeader(self)) Init Service view model for url: \(rootUrl)")
+    }
+
+    private func asyncCheckUntrackedProcedureStatus(for url: URL) {
+        Task { [weak self] in
+            guard let self else {
+                return
+            }
+
+            do {
+                let isUntracked = try await untrackedProcedureFeature.isUntracked(for: url)
+                isUntrackedProcedure = isUntracked
+            } catch {
+                // Unable to check untracked procedure status.
+                // Return without touching default status (`false`).
+                // No banner will be displayed.
+                AppLog.viewModel.error("\(AppLog.logHeader(self)) Untracked check failed for \(url): \(error)")
+            }
+        }
     }
 
     var isUntrackedBannerVisible: Bool {

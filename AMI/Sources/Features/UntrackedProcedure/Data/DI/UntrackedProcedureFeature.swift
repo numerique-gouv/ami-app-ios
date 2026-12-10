@@ -11,9 +11,7 @@ import Foundation
 nonisolated struct UntrackedProcedureFeature: Sendable {
     private let useCase: CheckUntrackedProcedureUseCase
 
-    init(url: URL, session: URLSession) {
-        let dataSource = HTTPUntrackedProcedureDataSource(url: url, session: session)
-        let repository = CachingUntrackedProcedureRepository(dataSource: dataSource)
+    init(repository: any Sendable & UntrackedProcedureRepository) {
         useCase = CheckUntrackedProcedureUseCase(repository: repository)
     }
 

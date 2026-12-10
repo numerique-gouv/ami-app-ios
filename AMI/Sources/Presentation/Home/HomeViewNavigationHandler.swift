@@ -131,18 +131,11 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         case .oidcDomain:
             viewModel.showBackButton = true
         case let .otherDomain(domainUrl):
-            let isUntrackedProcedure: Bool?
-            do {
-                isUntrackedProcedure = try await untrackedProcedureFeature.isUntracked(for: domainUrl)
-            } catch {
-                AppLog.viewModel.error("\(AppLog.logHeader(self)) Untracked check failed for \(domainUrl): \(error)")
-                    isUntrackedProcedure = nil
-            }
             viewModel.selectedDestination = ServiceLinkViewModel(destinationUrl: domainUrl,
                                                                  dataStore: webViewViewModel.configuration.websiteDataStore,
                                                                  sourceUrl: webViewViewModel.webView?.url,
                                                                  specialLinkHandler: specialLinkHandler,
-                                                                 isUntrackedProcedure: isUntrackedProcedure) { [weak viewModel] in
+                                                                 untrackedProcedureFeature: untrackedProcedureFeature) { [weak viewModel] in
                 viewModel?.backToAmiViewAction()
             }
         default:

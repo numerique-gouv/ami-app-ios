@@ -22,10 +22,6 @@ enum DependencyContainer {
     private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher)
     /// This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
-
-    private static let untrackedProcedureFeature = UntrackedProcedureFeature(url: Config.shared.BASE_URL.appendingPathComponent("api-utils/service-urls-without-followup"),
-                                                                             session: URLSession.shared)
-
     /// ViewModel used by `SwiftUIWebView` preview in Xcode.
     static func makeSimulatorPreviewSwiftUIWebViewModel() -> SwiftUIWebView.ViewModel {
         let rootUrl = URL(string: "https://numerique.gouv.fr")!
@@ -41,6 +37,9 @@ enum DependencyContainer {
 
         return model
     }
+    private static let untrackedProcedureFeature = UntrackedProcedureFeature(
+        repository: CachingUntrackedProcedureRepository(dataSource: HTTPUntrackedProcedureDataSource(url: Config.shared.BASE_URL.appendingPathComponent("api-utils/service-urls-without-followup"),
+                                                                                                     session: URLSession.shared)))
 
     static func makeNotificationManager() -> NotificationManager {
         notificationManager

@@ -13,7 +13,7 @@ final actor CachingUntrackedProcedureRepository {
     private var catalog: [UntrackedProcedure]?
     private var loadTask: Task<[UntrackedProcedure], Error>?
 
-    init(dataSource: UntrackedProcedureDataSource) {
+    init(dataSource: any UntrackedProcedureDataSource) {
         self.dataSource = dataSource
     }
 
