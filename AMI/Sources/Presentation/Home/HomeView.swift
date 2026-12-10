@@ -12,7 +12,6 @@ import WebKit
 struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) var dismiss
-    @Environment(\.scenePhase) private var scenePhase
     @Bindable var viewModel: HomeViewModel
 
     init(viewModel: HomeViewModel) {
@@ -82,7 +81,7 @@ struct HomeView: View {
                     Task {
                         // Application did become active again.
                         // 1. Live update NativeAppState variable `pushNotificationEnabled` when coming back from iOS settings.
-                       await viewModel.updateNativeAppStatePushNotificationEnabled()
+                        await viewModel.updateNativeAppStatePushNotificationEnabled()
                         // 2. Relaunch websocket if necessary.
                         await viewModel.emitRegenerateWebSocketEvent()
                     }

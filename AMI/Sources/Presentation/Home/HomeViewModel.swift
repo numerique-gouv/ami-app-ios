@@ -213,6 +213,7 @@ class HomeViewModel: NSObject {
     /// Dismiss the Notifications activation dialog.
     func cancelActivateNotificationsDialog() {
         isPresentingNotificationsActivationDialog = false
+    }
 
     // MARK: - WebSocket
 
