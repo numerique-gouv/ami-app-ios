@@ -14,7 +14,7 @@ struct HTTPUntrackedProcedureDataSource: UntrackedProcedureDataSource, Sendable 
 
     /// - Parameters:
     ///   - url: The catalog endpoint, host-decided (e.g. `BASE_URL/api-utils/service-urls-without-followup`).
-    ///   - session: The `URLSession` to use, provided by `SessionManager`.
+    ///   - session: The `URLSession` to use for the request (currently `URLSession.shared`; a certificate-pinning-configured session once the CertificatePinning feature is merged).
     init(url: URL, session: URLSession) {
         self.session = session
         request = Self.makeRequest(url: url)
@@ -40,15 +40,11 @@ struct HTTPUntrackedProcedureDataSource: UntrackedProcedureDataSource, Sendable 
                 throw UntrackedProcedureError.badResponse(response.httpStatusCode)
             }
 
-            do {
-                return try JSONDecoder().decode(UntrackedProcedureDTO.self, from: data)
-            } catch {
-                throw UntrackedProcedureError.invalidPayload(error)
-            }
+            return try JSONDecoder().decode(UntrackedProcedureDTO.self, from: data)
         } catch let error as UntrackedProcedureError {
             throw error
         } catch {
-            throw UntrackedProcedureError.unableToFetch(error)
+            throw UntrackedProcedureError.invalidPayload(error)
         }
     }
 }

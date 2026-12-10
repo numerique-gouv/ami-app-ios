@@ -18,11 +18,7 @@ final actor CachingUntrackedProcedureRepository {
     }
 
     func isUntracked(for url: URL) async throws(UntrackedProcedureError) -> Bool {
-        do {
-            return try await ensureCatalogIsLoaded().contains { $0 == url }
-        } catch {
-            throw UntrackedProcedureError.catalogNotLoaded
-        }
+        try await ensureCatalogIsLoaded().contains { $0 == url }
     }
 
     private func ensureCatalogIsLoaded() async throws(UntrackedProcedureError) -> [UntrackedProcedure] {

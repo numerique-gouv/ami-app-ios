@@ -17,11 +17,7 @@ nonisolated struct UntrackedProcedureFeature: Sendable {
         useCase = CheckUntrackedProcedureUseCase(repository: repository)
     }
 
-    func isUntracked(for url: URL) async -> Bool {
-        do {
-            return try await useCase.isUntracked(for: url)
-        } catch {
-            return false
-        }
+    func isUntracked(for url: URL) async throws(UntrackedProcedureError) -> Bool {
+        try await useCase.isUntracked(for: url)
     }
 }
