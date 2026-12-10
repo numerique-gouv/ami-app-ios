@@ -15,10 +15,11 @@ import WebKit
 class ServiceViewModel: NSObject {
     typealias BackToAmiViewAction = () -> Void
 
+    // Untracked banner display state
+    private let isUntrackedProcedure: Bool
+    private var isUntrackedBannerClosedByUser = false
+
     let webViewViewModel: SwiftUIWebView.ViewModel
-
-    private let isUntrackedProcedure: Bool?
-
     var backToAmiViewAction: BackToAmiViewAction?
 
     init(rootUrl: URL,
@@ -40,12 +41,21 @@ class ServiceViewModel: NSObject {
                                                         refererUrl: refererUrl,
                                                         initialUserScripts: userScripts)
         self.webViewViewModel = webViewViewModel
-        self.isUntrackedProcedure = isUntrackedProcedure
+        // If untracked procedure state is undefined, consider the procedure can be tracked.
+        self.isUntrackedProcedure = isUntrackedProcedure ?? false
         self.backToAmiViewAction = backToAmiViewAction
 
         super.init()
 
         AppLog.viewModel.debug("\(AppLog.logHeader(self)) Init Service view model for url: \(rootUrl)")
+    }
+
+    var isUntrackedBannerVisible: Bool {
+        isUntrackedProcedure && !isUntrackedBannerClosedByUser
+    }
+
+    func closeUntrackedBanner() {
+        isUntrackedBannerClosedByUser = true
     }
 
     deinit {

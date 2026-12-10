@@ -31,10 +31,21 @@ struct ServiceView: View {
     }
 
     @ViewBuilder
+    private var untrackedProcedureBanner: some View {
+        UntrackedProcedureBannerView(title: AMIL10n.untrackedProcedureBannerTitle,
+                                     message: AMIL10n.untrackedProcedureBannerMessage) {
+            viewModel.closeUntrackedBanner()
+        }
+    }
+
+    @ViewBuilder
     var body: some View {
         backButton
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8.0)
+        if viewModel.isUntrackedBannerVisible {
+            untrackedProcedureBanner
+        }
         webView
             // Hide Back button on Partner's view.
             .navigationBarBackButtonHidden(true)

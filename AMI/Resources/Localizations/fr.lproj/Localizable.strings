@@ -27,3 +27,7 @@ local_storage_authentication_prompt = "Lecture de données sensibles";
 error_system_is_unable_to_handle_link = "Le système ne gère pas le lien \"%s\"";
 alert_cant_handle_email_link = "Aucun client email correctement configuré n'a été trouvé sur votre appareil.";
 alert_cant_handle_phone_link = "Aucune application téléphonique n'a été trouvée sur votre appareil.";
+
+// Untracked procedure
+untracked_procedure_banner_title = "À noter";
+untracked_procedure_banner_message = "Vous pouvez **faire cette démarche** depuis l’application. Le service en charge vous informera de son avancée directement par e-mail. Le **suivi** sur l'appli arrive **très bientôt** !";
