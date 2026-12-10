@@ -19,16 +19,23 @@ enum DependencyContainer {
     /// It publishes notification events to the unique RootViewModel that handles them.
     private static let notificationEventObserverFeature = NotificationEventObserverFeature(publisher: NotificationEventPublisherDataModule.makePublisher())
     /// The notification manager that forwards received notifications to a Notification Events Publisher.
-    private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher)
+    private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher, session: sessionManager.session)
     /// This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
+    /// The session manager: single source of the `URLSession` used by all network calls.
+    private static let sessionManager = SessionManager()
+    /// The TrustZone feature, consumed through the Core `TrustZoneGate` protocol
+    private static let trustZoneGate = TrustZoneFeature(repository: TrustZoneDataModule.makeRepository(url: Config.shared.BASE_URL.appendingPathComponent("api-utils/trusted_urls"),
+                                                                                                       session: sessionManager.session))
 
     /// ViewModel used by `SwiftUIWebView` preview in Xcode.
     static func makeSimulatorPreviewSwiftUIWebViewModel() -> SwiftUIWebView.ViewModel {
         let rootUrl = URL(string: "https://numerique.gouv.fr")!
         let model = SwiftUIWebView.ViewModel(rootUrl: rootUrl,
                                              websiteDataStore: .nonPersistent(),
-                                             navigationHandler: DefaultWebViewNavigationHandler(rootUrl: rootUrl, specialLinkHandler: specialLinkHandler),
+                                             navigationHandler: DefaultWebViewNavigationHandler(rootUrl: rootUrl,
+                                                                                                specialLinkHandler: specialLinkHandler,
+                                                                                                trustZoneGate: trustZoneGate),
                                              navigationState: DefaultWebViewNavigationState(),
                                              initialUserScripts: HomeUserScripts())
 
@@ -47,13 +54,15 @@ enum DependencyContainer {
         HomeViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
                       websiteDataStore: .nonPersistent(),
                       specialLinkHandler: specialLinkHandler,
+                      trustZoneGate: trustZoneGate,
                       notificationManager: notificationManager)
     }
 
     static func makePreviewServiceViewModel() -> ServiceViewModel {
         ServiceViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
                          websiteDataStore: .nonPersistent(),
-                         specialLinkHandler: specialLinkHandler) {
+                         specialLinkHandler: specialLinkHandler,
+                         trustZoneGate: trustZoneGate) {
             AppLog.viewModel.log("\(AppLog.logHeader()) Back to home called")
         }
     }
@@ -72,6 +81,7 @@ enum DependencyContainer {
             let homeViewModel = HomeViewModel(rootUrl: Config.shared.BASE_URL,
                                               websiteDataStore: commonWebsiteDataStore,
                                               specialLinkHandler: specialLinkHandler,
+                                              trustZoneGate: trustZoneGate,
                                               notificationManager: notificationManager)
             return RootViewModel(viewModel: homeViewModel,
                                  eventsSource: notificationEventObserverFeature.makeEventsSource())
@@ -82,6 +92,7 @@ enum DependencyContainer {
         static func makeRootViewModel() -> RootViewModel<ReviewAppsListViewModel> {
             let reviewAppsListViewModel = ReviewAppsListViewModel(websiteDataStore: commonWebsiteDataStore,
                                                                   specialLinkHandler: specialLinkHandler,
+                                                                  trustZoneGate: trustZoneGate,
                                                                   notificationManager: notificationManager)
             return RootViewModel(viewModel: reviewAppsListViewModel,
                                  eventsSource: notificationEventObserverFeature.makeEventsSource())
@@ -90,6 +101,7 @@ enum DependencyContainer {
         static func makePreviewReviewAppsListViewModel() -> ReviewAppsListViewModel {
             ReviewAppsListViewModel(websiteDataStore: .nonPersistent(),
                                     specialLinkHandler: specialLinkHandler,
+                                    trustZoneGate: trustZoneGate,
                                     notificationManager: notificationManager)
         }
 

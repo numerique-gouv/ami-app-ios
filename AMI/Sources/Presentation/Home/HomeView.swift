@@ -67,6 +67,8 @@ struct HomeView: View {
             .sheet(isPresented: $viewModel.isPresentingOnboardingView) {
                 OnboardingView(viewModel: viewModel.makeOnboardingViewModel())
             }
+            // Install the permission dialog so it can be displayed above this subtree.
+            .requestPermissionDialog(presenter: viewModel.requestPermissionPresenter)
             .navigationTitle(AMIL10n.amiTitle)
             .navigationBarHidden(true)
             .navigationDestination(item: $viewModel.selectedDestination) { destination in

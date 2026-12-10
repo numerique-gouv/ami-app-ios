@@ -161,6 +161,14 @@ extension SwiftUIWebView {
             loadUrl(url: rootUrl)
         }
 
+        /// Opens the destination URL in the external browser.
+        ///
+        /// Used for navigations that are cancelled in the web view but whose
+        /// user has authorized leaving the trust zone.
+        func loadInExternalBrowser(url: URL) {
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+        }
+
         @MainActor
         func goBackToLastVisitedPage() {
             guard let targetUrl = URL(string: "/#/back", relativeTo: rootUrl) else {
@@ -236,28 +244,79 @@ extension SwiftUIWebView.ViewModel: @MainActor WKNavigationDelegate {
     func webView(_ webView: WKWebView,
                  decidePolicyFor navigationAction: WKNavigationAction,
                  preferences: WKWebpagePreferences) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
+        // Analyse the navigation type for the destination URL.
         let navigationType = await navigationHandler.navigationType(for: navigationAction)
 
-        navigationHandler.prepareNavigation(to: navigationType)
-
+        // Check the navigation policy for this navigation type.
         let navigationPolicy = await navigationHandler.policy(for: navigationType)
 
-        if navigationPolicy == .allow {
-            navigationState.navigationWillStart(navigationAction: navigationAction)
-        } else if case let .specialLink(specialLink) = navigationType {
-            do {
-                // Navigation type is `specialLink`. Try to activate the link via the system.
-                try await navigationHandler.specialLinkHandler.handleLink(link: specialLink)
-            } catch {
-                alertModel = error.alert
-            }
-        }
+        // Handle navigation based on navigation type and policy.
+        await handleNavigation(navigationAction: navigationAction,
+                               navigationType: navigationType,
+                               navigationPolicy: navigationPolicy)
 
         // Convert Domain navigation policy to WebKit navigation policy.
         switch navigationPolicy {
         case .allow: return (.allow, preferences)
         case .cancel: return (.cancel, preferences)
         case .download: return (.download, preferences)
+        }
+    }
+
+    /// Performs the host-side side effects for a navigation being decided.
+    ///
+    /// Called by `decidePolicyFor` with the navigation type and policy that
+    /// `navigationHandler` has already decided, and executes the action that
+    /// accompanies each (type, policy) pair:
+    /// - `.allow`: prepares the navigation and tells `navigationState` it is
+    ///   about to start;
+    /// - `.cancel` types that need preparation (promoted URL, external
+    ///   trusted/untrusted domains): asks `navigationHandler` to run its
+    ///   alternative action — e.g. open the destination as a Service, or in
+    ///   the external browser once the user has authorized leaving the trust
+    ///   zone;
+    /// - `.specialLink`: tries to activate the link through the system; on
+    ///   failure, displays an error alert.
+    ///
+    /// Never influences the policy returned to WebKit: the caller converts
+    /// `navigationPolicy` to the WebKit policy independently, so a navigation
+    /// can be cancelled here *and* still be opened elsewhere by the host.
+    /// Cancelled types **needing preparation** must be listed explicitly in
+    /// the switch — the catch-all `(_, .cancel)` case does nothing on purpose.
+    private func handleNavigation(navigationAction: WKNavigationAction,
+                                  navigationType: WebViewNavigationType,
+                                  navigationPolicy: WebViewNavigationPolicy) async {
+        switch (navigationType, navigationPolicy) {
+        case (_, .allow):
+            // Prepare navigation if navigation is allowed.
+            navigationHandler.prepareNavigation(to: navigationType)
+            navigationState.navigationWillStart(navigationAction: navigationAction)
+        case (.promotedUrl, .cancel):
+            // Prepare navigation for promoted URL.
+            navigationHandler.prepareNavigation(to: navigationType)
+        case let (.specialLink(specialLink), _):
+            do {
+                // Navigation type is `specialLink`. Try to activate the link via the system.
+                try await navigationHandler.specialLinkHandler.handleLink(link: specialLink)
+            } catch {
+                alertModel = error.alert
+            }
+        case (.externalTrustedDomain, .cancel):
+            // Navigation to external trusted domain is forbidden in Home webview.
+            // Call `prepareNavigation()` to initiate the navigation in a separate webview.
+            navigationHandler.prepareNavigation(to: navigationType)
+        case (.externalUntrustedDomain, .cancel):
+            // The navigation is canceled because it would navigate outside trust zone.
+            // Ask for permission to continue navigation.
+            if await navigationHandler.authorizeLeavingTrustZone() == .authorized {
+                // Call `prepareNavigation()` to initiate the navigation in external browser.
+                navigationHandler.prepareNavigation(to: navigationType)
+            }
+        case (_, .cancel):
+            // Other cancelled types **needing preparation** must be listed here.
+            break
+        default:
+            break
         }
     }
 
@@ -331,7 +390,7 @@ extension SwiftUIWebView.ViewModel: WKUIDelegate {
         case .newWebView:
             navigateToNewWindowManager.loadInNewWebView(url: destinationUrl)
         case .externalBrowser:
-            UIApplication.shared.open(destinationUrl, options: [:], completionHandler: nil)
+            loadInExternalBrowser(url: destinationUrl)
         }
 
         // Always return nil. The destination is already handled by one of the switch case.

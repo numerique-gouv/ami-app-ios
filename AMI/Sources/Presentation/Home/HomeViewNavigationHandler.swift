@@ -11,13 +11,20 @@ import WebKit
 
 final class HomeViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
-    var promotedUrls: PromotedUrlsFeature?
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
+    let trustZoneGate: any TrustZoneGate
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
+    weak var promotedUrls: PromotedUrlsFeature?
     weak var viewModel: HomeViewModel?
 
-    init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL,
+         specialLinkHandler: any SpecialLinkProtocol,
+         trustZoneGate: any TrustZoneGate) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
+        self.trustZoneGate = trustZoneGate
     }
 
     /// Returns the navigation type decided from the navigation action.
@@ -76,10 +83,14 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             return .aboutBlank
         }
 
-        // Special process for destination Url
-        // If the destination url is outside the root domain, open as a Service in a dedicated webview.
+        // If the destination url is outside the root domain, classify it
+        // against the trust zone (.externalTrustedDomain / .externalUntrustedDomain).
         if !targetUrl.absoluteString.hasPrefix(rootUrl.absoluteString) {
-            return .otherDomain(targetUrl)
+            if await trustZoneGate.isTrusted(for: targetUrl) {
+                return .externalTrustedDomain(targetUrl)
+            } else {
+                return .externalUntrustedDomain(targetUrl)
+            }
         }
 
         return .sameWebview
@@ -95,7 +106,8 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         #endif
         case .oidcDomain: .allow
         case .aboutBlank: .allow
-        case .otherDomain: .cancel
+        case .externalTrustedDomain: .cancel // HomeView must not access external trusted domain in its own webview.
+        case .externalUntrustedDomain: .cancel // HomeView must not access untrusted domain in its own webview.
         case .downloadLink: .download
         case .specialLink: .cancel
         }
@@ -126,15 +138,23 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             }
         case .oidcDomain:
             viewModel.showBackButton = true
-        case let .otherDomain(domainUrl):
-            viewModel.selectedDestination = ServiceLinkViewModel(destinationUrl: domainUrl,
-                                                                 dataStore: webViewViewModel.configuration.websiteDataStore,
-                                                                 sourceUrl: webViewViewModel.webView?.url,
-                                                                 specialLinkHandler: specialLinkHandler) { [weak viewModel] in
-                viewModel?.backToAmiViewAction()
-            }
+        case let .externalTrustedDomain(url):
+            // Navigation is cancelled in Home: open the destination as a Service.
+            viewModel.setTrustedServiceDestination(destinationUrl: url)
+        case let .externalUntrustedDomain(url):
+            // Only reached when the user authorized leaving the trust zone.
+            viewModel.webViewViewModel.loadInExternalBrowser(url: url)
         default:
             viewModel.showBackButton = false
         }
+    }
+
+    /// Forwards the permission request to the view model, which presents the
+    /// dialog. Falls back to `.denied` if the view model is gone.
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        guard let viewModel else {
+            return .denied
+        }
+        return await viewModel.authorizeLeavingTrustZone()
     }
 }

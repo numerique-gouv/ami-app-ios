@@ -12,7 +12,7 @@ enum AliasedUrlsDataModule {
     /// Builds the repository around a host-supplied catalog provider.
     static func makeRepository(
         catalogProvider: @escaping ClosureAliasedUrlsDataSource.CatalogProvider
-    ) -> any AliasedUrlsRepository {
+    ) -> any AliasedUrlsRepository & Sendable {
         CachingAliasedUrlsRepository(dataSource: ClosureAliasedUrlsDataSource(catalogProvider: catalogProvider))
     }
 }

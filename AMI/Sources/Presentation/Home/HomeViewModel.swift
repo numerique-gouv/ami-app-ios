@@ -24,6 +24,12 @@ class HomeViewModel: NSObject {
     /// Dependencies received as parameters or built during initialisation.
     let notificationManager: NotificationManager
     let webViewViewModel: SwiftUIWebView.ViewModel
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
+    var promotedUrls: PromotedUrlsFeature?
+    /// The handler to detect and activate special links.
+    let specialLinkHandler: any SpecialLinkProtocol
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
+    let trustZoneGate: any TrustZoneGate
 
     // MARK: - States
 
@@ -31,6 +37,9 @@ class HomeViewModel: NSObject {
     var showSettings = false
     var isPresentingOnboardingView = false
     var selectedDestination: ServiceLinkViewModel?
+    /// The presenter of the permission dialogs (e.g. leaving the trust zone).
+    /// Installed by `HomeView` via `requestPermissionDialog(presenter:)`.
+    let requestPermissionPresenter = RequestPermissionPresenter()
     // Temporarily display back button when on OIDC page.
     var showBackButton = false
 
@@ -41,9 +50,11 @@ class HomeViewModel: NSObject {
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
+         trustZoneGate: any TrustZoneGate,
          notificationManager: NotificationManager) {
         let navigationHandler = HomeViewNavigationHandler(rootUrl: rootUrl,
-                                                          specialLinkHandler: specialLinkHandler)
+                                                          specialLinkHandler: specialLinkHandler,
+                                                          trustZoneGate: trustZoneGate)
         let userScripts = HomeUserScripts()
         let webViewViewModel = SwiftUIWebView.ViewModel(rootUrl: rootUrl,
                                                         websiteDataStore: websiteDataStore,
@@ -52,6 +63,8 @@ class HomeViewModel: NSObject {
                                                         initialUserScripts: userScripts)
         self.webViewViewModel = webViewViewModel
         self.notificationManager = notificationManager
+        self.specialLinkHandler = specialLinkHandler
+        self.trustZoneGate = trustZoneGate
 
         super.init()
 
@@ -298,11 +311,41 @@ class HomeViewModel: NSObject {
         }
     }
 
+    /// Opens a trusted external destination in a dedicated Service view.
+    ///
+    /// Called by the navigation handler for `.externalTrustedDomain`: the
+    /// navigation in the Home web view is cancelled and the destination is
+    /// pushed as a Service instead.
+    func setTrustedServiceDestination(destinationUrl: URL) {
+        selectedDestination = ServiceLinkViewModel(destinationUrl: destinationUrl,
+                                                   dataStore: webViewViewModel.configuration.websiteDataStore,
+                                                   sourceUrl: webViewViewModel.webView?.url,
+                                                   specialLinkHandler: specialLinkHandler,
+                                                   trustZoneGate: trustZoneGate) { [weak self] in
+            self?.backToAmiViewAction()
+        }
+    }
+
+    /// Clears the pushed Service destination (if any).
+    private func resetTrustedServiceDestination() {
+        selectedDestination = nil
+    }
+
+    /// Asks the user, via the permission dialog, whether to open an
+    /// untrusted destination in the external browser.
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
+                                                           title: AMIL10n.exitTrustZoneDialogTitle,
+                                                           message: AMIL10n.exitTrustZoneDialogMessage,
+                                                           allowButtonLabel: AMIL10n.commonContinue,
+                                                           declineButtonLabel: AMIL10n.commonCancel)
+    }
+
     /// The action to execute when the user comes back to this view.
     /// Used by WebViewNavigationhandler as action to call when dismissing the pushed view.
     func backToAmiViewAction() {
         AppLog.viewModel.log("\(AppLog.logHeader(self)) call")
-        selectedDestination = nil
+        resetTrustedServiceDestination()
         // Tell HomeView to go back to last visited page.
         webViewViewModel.goBackToLastVisitedPage()
     }

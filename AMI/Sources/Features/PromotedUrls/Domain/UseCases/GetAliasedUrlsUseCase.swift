@@ -11,9 +11,9 @@ import Foundation
 /// Loads the catalog of aliased URLs (alias + pattern +
 /// navigation destination) from the data source.
 struct GetAliasedUrlsUseCase: Sendable {
-    private let repository: any AliasedUrlsRepository
+    private let repository: any AliasedUrlsRepository & Sendable
 
-    init(repository: any AliasedUrlsRepository) {
+    init(repository: any AliasedUrlsRepository & Sendable) {
         self.repository = repository
     }
 

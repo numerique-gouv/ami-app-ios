@@ -25,8 +25,10 @@ enum WebViewNavigationType: Sendable {
     case oidcDomain(URL)
     /// Special case of "about:blank" (used on FI impots.gouv.fr)
     case aboutBlank
-    /// If the destination url is outside the root domain, open as a Service in a dedicated webview.
-    case otherDomain(URL)
+    /// Destination is a **trusted** domain outside the root domain.
+    case externalTrustedDomain(URL)
+    /// Destination is an **untrusted** domain outside the root domain.
+    case externalUntrustedDomain(URL)
     /// A link is explicitly marked as a download (e.g. <a download>) or a downlodable destination for the application.
     case downloadLink
     /// A special link as `mailto` or `tel` that should be intercepted and handled by the operating system.
@@ -43,7 +45,8 @@ extension WebViewNavigationType: CustomStringConvertible {
         #endif
         case let .oidcDomain(url): "oidcDomain(\"\(url)\")"
         case .aboutBlank: "aboutBlank"
-        case let .otherDomain(url): "otherDomain(\"\(url)\")"
+        case let .externalTrustedDomain(url): "externalTrustedDomain(\"\(url)\")"
+        case let .externalUntrustedDomain(url): "externalUntrustedDomain(\"\(url)\")"
         case .downloadLink: "downloadLink"
         case let .specialLink(link): "specialLink(\"\(link)\")"
         }

@@ -11,12 +11,22 @@ import WebKit
 
 final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
-    var promotedUrls: PromotedUrlsFeature?
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
+    let trustZoneGate: any TrustZoneGate
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
+    weak var promotedUrls: PromotedUrlsFeature?
+    /// Weak reference to the view model, injected after `init` (the view
+    /// model owns this handler; a strong reference would be a cycle).
+    weak var viewModel: ServiceViewModel?
 
-    init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL,
+         specialLinkHandler: any SpecialLinkProtocol,
+         trustZoneGate: any TrustZoneGate) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
+        self.trustZoneGate = trustZoneGate
     }
 
     /// Returns the navigation type decided from the navigation action.
@@ -39,10 +49,14 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
             return .specialLink(specialLink)
         }
 
-        // Special process for destination Url
-        // If the destination url is outside the root domain, open as a Service in a dedicated webview.
+        // If the destination url is outside the root domain, classify it
+        // against the trust zone (.externalTrustedDomain / .externalUntrustedDomain).
         if !targetUrl.absoluteString.hasPrefix(rootUrl.absoluteString) {
-            return .otherDomain(targetUrl)
+            if await trustZoneGate.isTrusted(for: targetUrl) {
+                return .externalTrustedDomain(targetUrl)
+            } else {
+                return .externalUntrustedDomain(targetUrl)
+            }
         }
 
         return .sameWebview
@@ -58,7 +72,8 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         #endif
         case .oidcDomain: .allow
         case .aboutBlank: .allow
-        case .otherDomain: .allow // Service webview is allowed to navigate to other domain.
+        case .externalTrustedDomain: .allow // Service webview is allowed to navigate to other domain.
+        case .externalUntrustedDomain: .cancel // Block navigation to untrusted domain.
         case .downloadLink: .download
         case .specialLink: .cancel
         }
@@ -70,10 +85,22 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         case let .promotedUrl(appRoute):
             AppLog.service.error("\(AppLog.logHeader(self)) Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
             fatalError("Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
+        case let .externalUntrustedDomain(url):
+            // Only reached when the user authorized leaving the trust zone.
+            viewModel?.webViewViewModel.loadInExternalBrowser(url: url)
         default:
             // No special preparation needed for any destination.
             // Navigation to other domain URL is allowed in Service webview.
             break
         }
+    }
+
+    /// Forwards the permission request to the view model, which presents the
+    /// dialog. Falls back to `.denied` if the view model is gone.
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        guard let viewModel else {
+            return .denied
+        }
+        return await viewModel.authorizeLeavingTrustZone()
     }
 }
