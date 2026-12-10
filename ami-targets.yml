@@ -94,6 +94,9 @@ targetTemplates:
 
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: 1 # 1 for iPhone only, 2 for iPhone + iPad
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
         PRODUCT_NAME: $(APP_NAME)
         PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_IDENTIFIER)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -157,6 +160,9 @@ targetTemplates:
 
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: 1 # 1 for iPhone only, 2 for iPhone + iPad
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
         PRODUCT_NAME: $(APP_NAME)
         PRODUCT_BUNDLE_IDENTIFIER: $(BASE_BUNDLE_IDENTIFIER)
     
