@@ -32,8 +32,6 @@ class HomeViewModel: NSObject {
     // Temporarily display back button when on OIDC page.
     var showBackButton = false
 
-    private var lastOnboardingPresentationTime = Date.distantPast
-
     // MARK: - Init
 
     init(rootUrl: URL,
