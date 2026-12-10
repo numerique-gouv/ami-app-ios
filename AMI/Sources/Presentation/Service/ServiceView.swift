@@ -56,6 +56,13 @@ struct ServiceView: View {
     }
 }
 
-#Preview {
-    ServiceView(viewModel: DependencyContainer.makePreviewServiceViewModel())
-}
+#if DEBUG
+    #Preview {
+        let viewModel = DependencyContainer.makePreviewServiceViewModel()
+        let view = ServiceView(viewModel: viewModel)
+        view.task {
+            try? await Task.sleep(for: .seconds(1.0))
+            viewModel.webViewViewModel.loadInitialPage()
+        }
+    }
+#endif

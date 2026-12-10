@@ -96,6 +96,13 @@ struct HomeView: View {
     }
 }
 
-#Preview {
-    HomeView(viewModel: DependencyContainer.makePreviewHomeViewModel())
-}
+#if DEBUG
+    #Preview {
+        let viewModel = DependencyContainer.makePreviewHomeViewModel()
+        let view = HomeView(viewModel: viewModel)
+        view.task {
+            try? await Task.sleep(for: .seconds(1.0))
+            viewModel.webViewViewModel.loadInitialPage()
+        }
+    }
+#endif

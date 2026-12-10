@@ -69,6 +69,8 @@ struct SettingsView: View {
     }
 }
 
-#Preview {
-    SettingsView(viewModel: DependencyContainer.makePreviewSettingsViewModel())
-}
+#if DEBUG
+    #Preview {
+        SettingsView(viewModel: DependencyContainer.makePreviewSettingsViewModel())
+    }
+#endif

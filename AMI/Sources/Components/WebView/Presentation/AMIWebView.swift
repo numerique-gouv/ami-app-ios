@@ -63,6 +63,8 @@ extension AMIWebView {
     }
 }
 
-#Preview {
-    AMIWebView(viewModel: DependencyContainer.makeSimulatorPreviewSwiftUIWebViewModel())
-}
+#if DEBUG
+    #Preview {
+        AMIWebView(viewModel: DependencyContainer.makeSimulatorPreviewSwiftUIWebViewModel())
+    }
+#endif

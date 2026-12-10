@@ -22,52 +22,12 @@ enum DependencyContainer {
     private static let notificationManager = NotificationManager(eventPublisher: notificationEventObserverFeature.publisher)
     /// This common website DataStore will be injected in root views to be shared with all child webviews.
     private static let commonWebsiteDataStore: WKWebsiteDataStore = .default()
-    /// ViewModel used by `SwiftUIWebView` preview in Xcode.
-    static func makeSimulatorPreviewSwiftUIWebViewModel() -> SwiftUIWebView.ViewModel {
-        let rootUrl = URL(string: "https://numerique.gouv.fr")!
-        let model = SwiftUIWebView.ViewModel(rootUrl: rootUrl,
-                                             websiteDataStore: .nonPersistent(),
-                                             navigationHandler: DefaultWebViewNavigationHandler(rootUrl: rootUrl, specialLinkHandler: specialLinkHandler),
-                                             navigationState: DefaultWebViewNavigationState(),
-                                             initialUserScripts: HomeUserScripts())
-
-        #if DEBUG
-            model.acceptSelfSignedCertificate = true
-        #endif
-
-        return model
-    }
     private static let untrackedProcedureFeature = UntrackedProcedureFeature(
         repository: CachingUntrackedProcedureRepository(dataSource: HTTPUntrackedProcedureDataSource(url: Config.shared.BASE_URL.appendingPathComponent("api-utils/service-urls-without-followup"),
                                                                                                      session: URLSession.shared)))
 
     static func makeNotificationManager() -> NotificationManager {
         notificationManager
-    }
-
-    static func makePreviewHomeViewModel() -> HomeViewModel {
-        HomeViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
-                      websiteDataStore: .nonPersistent(),
-                      specialLinkHandler: specialLinkHandler,
-                      untrackedProcedureFeature: untrackedProcedureFeature,
-                      notificationManager: notificationManager)
-    }
-
-    static func makePreviewServiceViewModel() -> ServiceViewModel {
-        ServiceViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
-                         websiteDataStore: .nonPersistent(),
-                         specialLinkHandler: specialLinkHandler,
-                         isUntrackedProcedure: true) {
-            AppLog.viewModel.log("\(AppLog.logHeader()) Back to home called")
-        }
-    }
-
-    static func makePreviewSettingsViewModel() -> SettingsViewModel {
-        SettingsViewModel(notificationManager: notificationManager)
-    }
-
-    static func makePreviewOnboardingViewModel() -> OnboardingViewModel {
-        OnboardingViewModel(notificationManager: notificationManager)
     }
 
     #if IS_AMI_PRODUCTION || IS_AMI_PREPRODUCTION
@@ -100,5 +60,49 @@ enum DependencyContainer {
                                     notificationManager: notificationManager)
         }
 
+    #endif
+}
+
+extension DependencyContainer {
+    #if DEBUG
+        /// ViewModel used by `SwiftUIWebView` preview in Xcode.
+        static func makeSimulatorPreviewSwiftUIWebViewModel() -> SwiftUIWebView.ViewModel {
+            let rootUrl = URL(string: "https://numerique.gouv.fr")!
+            let model = SwiftUIWebView.ViewModel(rootUrl: rootUrl,
+                                                 websiteDataStore: .nonPersistent(),
+                                                 navigationHandler: DefaultWebViewNavigationHandler(rootUrl: rootUrl, specialLinkHandler: specialLinkHandler),
+                                                 navigationState: DefaultWebViewNavigationState(),
+                                                 initialUserScripts: HomeUserScripts())
+
+            model.acceptSelfSignedCertificate = true
+
+            return model
+        }
+
+        static func makePreviewHomeViewModel() -> HomeViewModel {
+            HomeViewModel(rootUrl: URL(string: "https://www.numerique.gouv.fr")!,
+                          websiteDataStore: .nonPersistent(),
+                          specialLinkHandler: specialLinkHandler,
+                          untrackedProcedureFeature: untrackedProcedureFeature,
+                          notificationManager: notificationManager)
+        }
+
+        static func makePreviewServiceViewModel() -> ServiceViewModel {
+            ServiceViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
+                             websiteDataStore: .nonPersistent(),
+                             specialLinkHandler: specialLinkHandler,
+                             // Use a fake repository that awaits 2 seconds before always returning `true`.
+                             untrackedProcedureFeature: UntrackedProcedureFeature(repository: DelayedTrueUntrackedProcedureRepository(delay: .seconds(2.0)))) {
+                AppLog.viewModel.log("\(AppLog.logHeader()) Back to home called")
+            }
+        }
+
+        static func makePreviewSettingsViewModel() -> SettingsViewModel {
+            SettingsViewModel(notificationManager: notificationManager)
+        }
+
+        static func makePreviewOnboardingViewModel() -> OnboardingViewModel {
+            OnboardingViewModel(notificationManager: notificationManager)
+        }
     #endif
 }

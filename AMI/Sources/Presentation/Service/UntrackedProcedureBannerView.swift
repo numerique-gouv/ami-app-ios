@@ -42,10 +42,12 @@ struct UntrackedProcedureBannerView: View {
     }
 }
 
-#Preview {
-    UntrackedProcedureBannerView(title: "À noter",
-                                 // swiftlint:disable:next line_length
-                                 message: "Vous pouvez **faire cette démarche** depuis l’application. Le service en charge vous informera de son avancée directement par e-mail. Le **suivi** sur l'appli arrive **très bientôt** !",
-                                 // swiftlint:disable:next applog_over_print
-                                 closeAction: { print("Close action") })
-}
+#if DEBUG
+    #Preview {
+        UntrackedProcedureBannerView(title: "À noter",
+                                     // swiftlint:disable:next line_length
+                                     message: "Vous pouvez **faire cette démarche** depuis l’application. Le service en charge vous informera de son avancée directement par e-mail. Le **suivi** sur l'appli arrive **très bientôt** !",
+                                     // swiftlint:disable:next applog_over_print
+                                     closeAction: { print("Close action") })
+    }
+#endif

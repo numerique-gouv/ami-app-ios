@@ -89,7 +89,9 @@ struct OnboardingView: View {
     }
 }
 
-#Preview {
-    OnboardingView(
-        viewModel: DependencyContainer.makePreviewOnboardingViewModel())
-}
+#if DEBUG
+    #Preview {
+        OnboardingView(
+            viewModel: DependencyContainer.makePreviewOnboardingViewModel())
+    }
+#endif

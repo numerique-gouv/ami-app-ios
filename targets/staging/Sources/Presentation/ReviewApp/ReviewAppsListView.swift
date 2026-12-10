@@ -41,6 +41,8 @@ struct ReviewAppsListView: View {
     }
 }
 
-#Preview {
-    ReviewAppsListView(viewModel: DependencyContainer.makePreviewReviewAppsListViewModel())
-}
+#if DEBUG
+    #Preview {
+        ReviewAppsListView(viewModel: DependencyContainer.makePreviewReviewAppsListViewModel())
+    }
+#endif
