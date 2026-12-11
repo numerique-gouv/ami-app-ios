@@ -29,22 +29,22 @@ struct HTTPUntrackedProcedureDataSource: UntrackedProcedureDataSource, Sendable 
     }
 
     func fetchUntrackedProcedures() async throws(UntrackedProcedureError) -> UntrackedProcedureDTO {
+        let (data, response): (Data, URLResponse)
         do {
-            let (data, response) = try await session.data(for: request)
-
-            guard response.isHTTPResponse else {
-                throw UntrackedProcedureError.badResponse(nil)
-            }
-
-            guard response.isHTTPStatusCodeOk else {
-                throw UntrackedProcedureError.badResponse(response.httpStatusCode)
-            }
-
-            return try JSONDecoder().decode(UntrackedProcedureDTO.self, from: data)
-        } catch let error as UntrackedProcedureError {
-            throw error
+            (data, response) = try await session.data(for: request)
         } catch {
-            throw UntrackedProcedureError.invalidPayload(error)
+            throw .unableToFetch(error)
+        }
+
+        guard response.isHTTPResponse,
+              response.isHTTPStatusCodeOk else {
+            throw .unableToFetch(nil)
+        }
+
+        do {
+            return try JSONDecoder().decode(UntrackedProcedureDTO.self, from: data)
+        } catch {
+            throw .invalidPayload(error)
         }
     }
 }

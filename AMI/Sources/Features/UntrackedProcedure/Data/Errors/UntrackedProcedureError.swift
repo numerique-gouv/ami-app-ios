@@ -10,7 +10,5 @@ import Foundation
 
 enum UntrackedProcedureError: Error & Sendable {
     case unableToFetch(Error?)
-    case badResponse(Int?)
     case invalidPayload(Error)
-    case catalogNotLoaded
 }
