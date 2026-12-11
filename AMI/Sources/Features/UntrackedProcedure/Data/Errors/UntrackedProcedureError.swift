@@ -12,3 +12,5 @@ enum UntrackedProcedureError: Error & Sendable {
     case unableToFetch(Error?)
     case invalidPayload(Error)
 }
+
+extension UntrackedProcedureError: Equatable {}
