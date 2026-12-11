@@ -11,12 +11,17 @@ import WebKit
 
 final class ServiceViewNavigationHandler: WebViewNavigationHandler {
     let rootUrl: URL
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
+    // UrlInterception Feature
+    private let urlInterception: UrlInterceptionFeature
+    // Required by protocol, but not used here (it is for web application promoted urls only).
     var promotedUrls: PromotedUrlsFeature?
 
-    init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL, specialLinkHandler: any SpecialLinkProtocol, urlInterception: UrlInterceptionFeature) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
+        self.urlInterception = urlInterception
     }
 
     /// Returns the navigation type decided from the navigation action.
@@ -37,6 +42,14 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         // Check if it is a special link to intercept and dispatch to the operating system.
         if let specialLink = specialLinkHandler.specialLink(for: targetUrl) {
             return .specialLink(specialLink)
+        }
+
+        // UrlInterception Feature
+        //
+        // Check if the target link is a link to rewrite (like adding query parameter `view=mobile`).
+        if [WKNavigationType.linkActivated, WKNavigationType.other].contains(navigationAction.navigationType),
+           let rewrittenUrl = urlInterception.rewriteUrl.rewrite(url: targetUrl) {
+            return .interceptedLink(rewrittenUrl)
         }
 
         // Special process for destination Url
@@ -61,6 +74,7 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         case .otherDomain: .allow // Service webview is allowed to navigate to other domain.
         case .downloadLink: .download
         case .specialLink: .cancel
+        case .interceptedLink: .cancel
         }
     }
 
