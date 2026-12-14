@@ -8,6 +8,9 @@
 
 import Foundation
 
+/// Web DTO for the service-URLs-without-followup catalog endpoint.
+///
+/// Decoded from `{"service_urls_without_followup": ["https://..."]}`.
 struct UntrackedProcedureDTO: Decodable, Sendable {
     let serviceUrlsWithoutFollowup: [URL]
 

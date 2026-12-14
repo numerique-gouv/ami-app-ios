@@ -70,10 +70,14 @@ class ServiceViewModel: NSObject {
         }
     }
 
+    /// Whether the untracked-procedure banner must be displayed: the
+    /// check reported the URL as untracked and the user has not
+    /// dismissed the banner.
     var isUntrackedBannerVisible: Bool {
         isUntrackedProcedure && !isUntrackedBannerClosedByUser
     }
 
+    /// Dismisses the banner for the rest of this view model's lifetime.
     func closeUntrackedBanner() {
         isUntrackedBannerClosedByUser = true
     }

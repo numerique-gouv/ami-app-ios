@@ -8,6 +8,7 @@
 
 import Foundation
 
+/// HTTP data source for the untracked-procedures catalog.
 struct HTTPUntrackedProcedureDataSource: UntrackedProcedureDataSource, Sendable {
     private let request: URLRequest
     private let session: URLSession
@@ -28,6 +29,11 @@ struct HTTPUntrackedProcedureDataSource: UntrackedProcedureDataSource, Sendable 
         return request
     }
 
+    /// Performs the GET request, mapping every failure to the feature's
+    /// typed error:
+    /// - transport failure → `.unableToFetch(error)`,
+    /// - non-2xx (or non-HTTP) response → `.unableToFetch(nil)`,
+    /// - decode failure → `.invalidPayload(error)`.
     func fetchUntrackedProcedures() async throws(UntrackedProcedureError) -> UntrackedProcedureDTO {
         let (data, response): (Data, URLResponse)
         do {

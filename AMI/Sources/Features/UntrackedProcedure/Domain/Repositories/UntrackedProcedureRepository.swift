@@ -8,6 +8,8 @@
 
 import Foundation
 
+/// Read port for the untracked-procedures catalog.
 nonisolated protocol UntrackedProcedureRepository {
+    /// Returns `true` if `url` belongs to the untracked-procedures catalog.
     func isUntracked(for url: URL) async throws(UntrackedProcedureError) -> Bool
 }

@@ -8,6 +8,12 @@
 
 import Foundation
 
+/// `UntrackedProcedureRepository` stub returning a fixed value after a
+/// fixed delay.
+///
+/// Used by previews (a delayed `true` so the banner appears once the
+/// view is on screen) and by unit tests (`.zero` for immediate,
+/// deterministic values).
 struct DelayedValueUntrackedProcedureRepository {
     private let delay: Duration
     private let value: Bool
@@ -19,6 +25,7 @@ struct DelayedValueUntrackedProcedureRepository {
 }
 
 extension DelayedValueUntrackedProcedureRepository: UntrackedProcedureRepository {
+    /// Waits `delay` (a cancelled sleep returns `value` immediately) and returns the fixed `value`.
     func isUntracked(for url: URL) async throws(UntrackedProcedureError) -> Bool {
         try? await Task.sleep(for: delay)
         return value

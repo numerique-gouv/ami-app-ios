@@ -8,4 +8,6 @@
 
 import Foundation
 
+/// Domain entity: a service URL from the untracked-procedures catalog
+/// (i.e. a service URL without follow-up).
 typealias UntrackedProcedure = URL
