@@ -30,6 +30,11 @@ class HomeUserScripts {
         case openKeyboard = "open_keyboard"
     }
 
+    // `openKeyboard` event payload
+    private struct OpenKeyboardPayload: Decodable {
+        let inputId: String
+    }
+
     typealias UserLoggedInAction = () -> Void
     typealias UserLoggedOutAction = () -> Void
     typealias WebappIsReadyAction = () -> Void
@@ -157,10 +162,14 @@ extension HomeUserScripts: WebViewUserScripts {
 
     func processMessage(_ message: WKScriptMessage, for viewModel: SwiftUIWebView.ViewModel) {
         // Parse the message from JavaScript (format: {event: string, data: any})
+        // `data` is transmitted in String format because of Android.
         if let messageBody = message.body as? [String: Any],
            let eventName = messageBody["event"] as? String {
-            let data = messageBody["data"]
-            AppLog.view.notice("\(AppLog.logHeader(self)) Event received: \(eventName) - \(String(describing: data))")
+            let payloadAsString = messageBody["data"] as? String
+            // Get `data` and convert it from String to Data type.
+            let payloadAsData = payloadAsString?.data(using: .utf8)
+
+            AppLog.view.notice("\(AppLog.logHeader(self)) Event received: \(eventName) - \(payloadAsString ?? "<no payload>")")
 
             switch Event(rawValue: eventName) {
             case .userLoggedIn:
@@ -174,11 +183,10 @@ extension HomeUserScripts: WebViewUserScripts {
                 presentNotificationsActivationDialogAction?()
             case .openKeyboard:
                 // `data` parameter is received as a String (not a JSON object). Try to convert it to a JSON object.
-                if let paramsData = (data as? String)?.data(using: .utf8),
-                   let jsonData = try? JSONDecoder().decode([String: String].self, from: paramsData),
-                   let focusFieldId = jsonData["inputId"] {
+                if let payloadAsData,
+                   let payload = try? JSONDecoder().decode(OpenKeyboardPayload.self, from: payloadAsData) {
                     Task { @MainActor in
-                        await viewModel.openKeyboard(for: focusFieldId)
+                        await viewModel.openKeyboard(for: payload.inputId)
                     }
                 }
             default:
