@@ -1,4 +1,4 @@
-// Generated from full-cases.env — do not edit
+// Generated from full-cases-input.txt — do not edit
 
 import Foundation
 
@@ -118,6 +118,11 @@ nonisolated enum Secrets {
     static let nestedInline = [[1, 2], [3]]
     static let listPlusList = [1, 2] + [3]
     static let notAListMultiline = [ "a", "b" ] + ["c"]
+    static let propertyList = [
+        "property01": "1st value", // Comment #1
+        "property02": "2nd value", // Comment #2
+        "property03": "3rd value", // Comment #3
+    ]
     static let lastLineContinued = "end"
 }
 

@@ -138,4 +138,13 @@ NOT_A_LIST_MULTILINE = [ \
 ] + ["c"]
 
 # --- 9. End of file ---------------------------------------------------------
+
+PROPERTY_LIST = [ \
+	"property01": "1st value", // Comment #1 \
+	"property02": "2nd value", // Comment #2 \
+	"property03": "3rd value", // Comment #3 \
+]
+
+# ---10. End of file ---------------------------------------------------------
 LAST_LINE_CONTINUED = "end"\
+

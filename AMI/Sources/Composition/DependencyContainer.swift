@@ -73,23 +73,24 @@ enum DependencyContainer {
         OnboardingViewModel(notificationManager: notificationManager)
     }
 
-    #if IS_AMI_PRODUCTION
-        private static let certificatePinningFeature: CertificatePinningFeature? = nil
-    #elseif IS_AMI_PREPRODUCTION
-        private static let certificatePinningFeature: CertificatePinningFeature? =
-            CertificatePinningFeature(pinRules: [
-                PinRule(pattern: Secrets.appPinnedDomainRegex,
-                        pins: Secrets.appPinnedDomainSpkiSha256Base64.map {
-                            PinFactory.spki.makePin(algorithm: .sha256, base64Representation: $0)
-                        }),
-            ])
-    #elseif IS_AMI_STAGING
-        // No certificate pinning for the moment.
-        private static let certificatePinningFeature: CertificatePinningFeature? = nil
-    #else
-        // No certificate pinning for the moment.
-        private static let certificatePinningFeature: CertificatePinningFeature? = nil
-    #endif
+    private static let certificatePinningFeature: CertificatePinningFeature? = {
+        // Filter non-empty Strings. Secrets coming from .env file must contains
+        // at least one item to be implicitly typed. If it contains no item, an empty
+        // string is added. So it must be filtered here.
+        let nonEmptySpkiSha256Keys = Secrets.appPinnedDomainSpkiSha256Base64.filter { !$0.isEmpty }
+
+        guard !Secrets.appPinnedDomainRegex.isEmpty,
+              !nonEmptySpkiSha256Keys.isEmpty else {
+            return nil
+        }
+
+        return CertificatePinningFeature(pinRules: [
+            PinRule(pattern: Secrets.appPinnedDomainRegex,
+                    pins: nonEmptySpkiSha256Keys.map {
+                        PinFactory.spki.makePin(algorithm: .sha256, base64Representation: $0)
+                    }),
+        ])
+    }()
 
     #if IS_AMI_PRODUCTION || IS_AMI_PREPRODUCTION
 

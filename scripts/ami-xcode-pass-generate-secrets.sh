@@ -46,6 +46,8 @@
 #     double quotes; a trailing comma is allowed; the list ends at the first
 #     unquoted ']' (a ']' inside a string or a comment does not end it) and
 #     only a '//' comment may follow it (kept after the ']')
+#   - can be a property list: treated as a list of "key" : "value" items, 
+#     without parsing the key/value format.
 #   - a double-quoted string may contain ',' and escaped quotes (\"), and
 #     may span a line continuation
 #   - a '//' outside quotes starts a comment that runs till the end of the
