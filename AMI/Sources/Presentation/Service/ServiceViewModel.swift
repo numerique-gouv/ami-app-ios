@@ -59,10 +59,17 @@ class ServiceViewModel: NSObject {
     /// Asks the user, via the permission dialog, whether to open an
     /// untrusted destination (linked from the Service) in the external browser.
     func authorizeLeavingTrustZone() async -> RequestedPermissionState {
-        await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
-                                                           title: AMIL10n.exitTrustZoneDialogTitle,
-                                                           message: AMIL10n.exitTrustZoneDialogMessage,
-                                                           allowButtonLabel: AMIL10n.commonContinue,
-                                                           declineButtonLabel: AMIL10n.commonCancel)
+        let userPermission = await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
+                                                                                title: AMIL10n.exitTrustZoneDialogTitle,
+                                                                                message: AMIL10n.exitTrustZoneDialogMessage,
+                                                                                allowButtonLabel: AMIL10n.commonContinue,
+                                                                                declineButtonLabel: AMIL10n.commonCancel)
+
+        // For now, we already opened a Service view to navigate to external Service.
+        // Close the Service view becasue whatever the user answer (.authorize / .denied)
+        // This Service view is just a relay and will stay empty.
+        backToAmiViewAction?()
+
+        return userPermission
     }
 }
