@@ -23,6 +23,11 @@ class HomeUserScripts {
         case userLoggedOut = "user_logged_out"
         case webappBridgeReady
         case showPushNotificationConsentDialog = "show_push_notification_consent_dialog"
+        // WebKit blocks programmatic focus by design, So virtual keyboard doesn't appear on iOS WKWebView
+        // when a JS script call `.focus()` not directly fired by a user interaction.
+        // But virtual keyboard appears when the `.focus()` command is inited by on iOS injected javascript.
+        // See https://github.com/WebKit/WebKit/pull/2907#issuecomment-1833002688
+        case openKeyboard = "open_keyboard"
     }
 
     typealias UserLoggedInAction = () -> Void
@@ -167,6 +172,15 @@ extension HomeUserScripts: WebViewUserScripts {
             case .showPushNotificationConsentDialog:
                 // The web application checked that notifications activation need to be proposed.
                 presentNotificationsActivationDialogAction?()
+            case .openKeyboard:
+                // `data` parameter is received as a String (not a JSON object). Try to convert it to a JSON object.
+                if let paramsData = (data as? String)?.data(using: .utf8),
+                   let jsonData = try? JSONDecoder().decode([String: String].self, from: paramsData),
+                   let focusFieldId = jsonData["inputId"] {
+                    Task { @MainActor in
+                        await viewModel.openKeyboard(for: focusFieldId)
+                    }
+                }
             default:
                 break
             }

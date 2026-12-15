@@ -215,6 +215,11 @@ extension SwiftUIWebView {
                 downloader.cleanup(downloadedUrl: sourceUrl)
             }
         }
+
+        func openKeyboard(for itemId: String) async {
+            _ = try? await webView?.evaluateJavaScript("document.querySelector('#\(itemId)').focus()")
+            webView?.becomeFirstResponder()
+        }
     }
 }
 
