@@ -148,7 +148,9 @@ targetTemplates:
     - package: SwiftUI-Introspect
       product: SwiftUIIntrospect
       embed: false
-    
+    - package: MatomoTracker
+      product: MatomoTracker
+
     sources:
     - path: AMI
       excludes:
