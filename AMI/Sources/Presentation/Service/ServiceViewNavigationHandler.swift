@@ -88,6 +88,7 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
         case let .externalUntrustedDomain(url):
             // Only reached when the user authorized leaving the trust zone.
             viewModel?.webViewModel.loadInExternalBrowser(url: url)
+            viewModel?.trackAnalyticsUntrustedServiceAccess()
         default:
             // No special preparation needed for any destination.
             // Navigation to other domain URL is allowed in Service webview.

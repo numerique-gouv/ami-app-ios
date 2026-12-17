@@ -42,6 +42,9 @@ struct ServiceView: View {
                 // Load page now that all is ready.
                 viewModel.webViewModel.loadInitialPage()
             }
+            .onAppear {
+                viewModel.trackAnalyticsScreenAccess()
+            }
             // Install the permission dialog so it can be displayed above this subtree
             .requestPermissionDialog(presenter: viewModel.requestPermissionPresenter)
     }

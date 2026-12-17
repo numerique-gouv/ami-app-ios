@@ -266,7 +266,21 @@ class HomeViewModel: NSObject {
             Task { @MainActor in
                 await self.webViewViewModel.localStorageManager?.writeInLocalStorage(key: "notifications_enabled", value: "\(newValue)")
             }
-        })
+        }
+    }
+
+    // MARK: - Analytics
+
+    func trackAnalyticsScreenAccess() {
+        analyticsTracker.track(.homeScreenAppeared)
+    }
+
+    func trackAnalyticsTrustedServiceAccess() {
+        analyticsTracker.track(.trustedServiceLaunched)
+    }
+
+    func trackAnalyticsUntrustedServiceAccess() {
+        analyticsTracker.track(.untrustedServiceLaunched)
     }
 
     // MARK: - Helpers
@@ -289,6 +303,7 @@ class HomeViewModel: NSObject {
     /// navigation in the Home web view is cancelled and the destination is
     /// pushed as a Service instead.
     func setTrustedServiceDestination(destinationUrl: URL) {
+        trackAnalyticsTrustedServiceAccess()
         selectedDestination = ServiceLinkViewModel(destinationUrl: destinationUrl,
                                                    dataStore: webViewViewModel.configuration.websiteDataStore,
                                                    sourceUrl: webViewViewModel.webView?.url,

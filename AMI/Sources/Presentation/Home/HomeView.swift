@@ -77,6 +77,9 @@ struct HomeView: View {
             .navigationDestination(item: $viewModel.selectedDestination) { destination in
                 ServiceView(viewModel: destination.model)
             }
+            .onAppear {
+                viewModel.trackAnalyticsScreenAccess()
+            }
             .onChange(of: scenePhase) { _, newPhase in
                 switch newPhase {
                 case .active:

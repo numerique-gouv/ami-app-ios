@@ -48,4 +48,10 @@ final class SettingsViewModel: NSObject {
         case false: NotificationStatus.resetAuthorization()
         }
     }
+
+    // MARK: - Analytics
+
+    func trackAnalyticsScreenAccess() {
+        analyticsTracker.track(.notificationSettingsAppeared)
+    }
 }

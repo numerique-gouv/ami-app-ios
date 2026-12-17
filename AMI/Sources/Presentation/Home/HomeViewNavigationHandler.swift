@@ -147,6 +147,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
         case let .externalUntrustedDomain(url):
             // Only reached when the user authorized leaving the trust zone.
             viewModel.webViewModel.loadInExternalBrowser(url: url)
+            viewModel.trackAnalyticsUntrustedServiceAccess()
         default:
             viewModel.showBackButton = false
         }

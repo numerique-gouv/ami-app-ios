@@ -60,6 +60,9 @@ struct SettingsView: View {
                 }
             }
         }
+        .onAppear {
+            viewModel.trackAnalyticsScreenAccess()
+        }
         .task {
             Task {
                 await viewModel.updateNotificationAuthorizationStatus(autoUpdate: true)

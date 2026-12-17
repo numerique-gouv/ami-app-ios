@@ -83,4 +83,14 @@ class ServiceViewModel: NSObject {
 
         return userPermission
     }
+
+    // MARK: - Analytics
+
+    func trackAnalyticsScreenAccess() {
+        analyticsTracker.track(.serviceScreenAppeared)
+    }
+
+    func trackAnalyticsUntrustedServiceAccess() {
+        analyticsTracker.track(.untrustedServiceLaunched)
+    }
 }
