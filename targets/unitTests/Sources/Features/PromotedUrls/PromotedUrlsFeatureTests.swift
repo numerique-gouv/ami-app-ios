@@ -63,7 +63,7 @@ struct AliasedUrlsViewModelTests {
     private func makeViewModel(
         provider: @escaping @MainActor @Sendable () async throws(AliasedUrlsError) -> [AliasedUrlDTO]
     ) -> AliasedUrlsViewModel {
-        let repository: any AliasedUrlsRepository = CachingAliasedUrlsRepository(
+        let repository: any AliasedUrlsRepository & Sendable = CachingAliasedUrlsRepository(
             dataSource: ClosureAliasedUrlsDataSource(catalogProvider: provider)
         )
         return AliasedUrlsViewModel(

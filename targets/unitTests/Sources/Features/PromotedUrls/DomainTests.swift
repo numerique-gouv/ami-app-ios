@@ -78,7 +78,7 @@ struct AliasedUrlDTOTests {
 @Suite("HandlePromotedNavigationUseCase")
 struct HandlePromotedNavigationUseCaseTests {
     private func useCase(with dtos: [AliasedUrlDTO]) -> HandlePromotedNavigationUseCase {
-        let repository: any AliasedUrlsRepository = CachingAliasedUrlsRepository(
+        let repository: any AliasedUrlsRepository & Sendable = CachingAliasedUrlsRepository(
             dataSource: ClosureAliasedUrlsDataSource(catalogProvider: { dtos })
         )
         return HandlePromotedNavigationUseCase(repository: repository)
@@ -115,7 +115,7 @@ struct HandlePromotedNavigationUseCaseTests {
     @Test func repositoryErrorPropagates() async {
         // The use case must throw (not swallow); degrading to `.allow`
         // is the *caller's* decision via `try?`.
-        let repository: any AliasedUrlsRepository = CachingAliasedUrlsRepository(
+        let repository: any AliasedUrlsRepository & Sendable = CachingAliasedUrlsRepository(
             dataSource: ClosureAliasedUrlsDataSource(catalogProvider: { () async throws(AliasedUrlsError) -> [AliasedUrlDTO] in
                 throw AliasedUrlsError.invalidPayload
             })
@@ -135,7 +135,7 @@ struct GetAliasedUrlsUseCaseTests {
             AliasedUrlDTO(alias: "preferences:notifications:activation",
                           pattern: "/preferences/notifications/activation"),
         ]
-        let repository: any AliasedUrlsRepository = CachingAliasedUrlsRepository(
+        let repository: any AliasedUrlsRepository & Sendable = CachingAliasedUrlsRepository(
             dataSource: ClosureAliasedUrlsDataSource(catalogProvider: { dtos })
         )
         let useCase = GetAliasedUrlsUseCase(repository: repository)
@@ -146,7 +146,7 @@ struct GetAliasedUrlsUseCaseTests {
     }
 
     @Test func propagatesRepositoryError() async {
-        let repository: any AliasedUrlsRepository = CachingAliasedUrlsRepository(
+        let repository: any AliasedUrlsRepository & Sendable = CachingAliasedUrlsRepository(
             dataSource: ClosureAliasedUrlsDataSource(catalogProvider: { () async throws(AliasedUrlsError) -> [AliasedUrlDTO] in
                 throw AliasedUrlsError.pageNotReady
             })
