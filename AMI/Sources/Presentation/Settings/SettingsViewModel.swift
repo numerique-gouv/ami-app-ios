@@ -16,12 +16,16 @@ final class SettingsViewModel: NSObject {
 
     private let notificationManager: NotificationManager
     private let notificationsSettingDidChangeAction: NotificationsSettingDidChangeAction?
+    private let analyticsTracker: any AnalyticsTracker
 
     var isNotificationsActive = false
     var isAutoUpdated = false
 
-    init(notificationManager: NotificationManager, notificationsSettingDidChangeAction: NotificationsSettingDidChangeAction? = nil) {
+    init(notificationManager: NotificationManager,
+         analyticsTracker: any AnalyticsTracker,
+         notificationsSettingDidChangeAction: NotificationsSettingDidChangeAction? = nil) {
         self.notificationManager = notificationManager
+        self.analyticsTracker = analyticsTracker
         self.notificationsSettingDidChangeAction = notificationsSettingDidChangeAction
     }
 
@@ -43,5 +47,11 @@ final class SettingsViewModel: NSObject {
         case true: NotificationStatus.requestPermission()
         case false: NotificationStatus.resetAuthorization()
         }
+    }
+
+    // MARK: - Analytics
+
+    func trackAnalyticsScreenAccess() {
+        analyticsTracker.track(.notificationSettingsAppeared)
     }
 }

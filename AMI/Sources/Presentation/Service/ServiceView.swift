@@ -17,7 +17,7 @@ struct ServiceView: View {
 
     @ViewBuilder
     private var webView: AMIWebView {
-        AMIWebView(viewModel: viewModel.webViewViewModel)
+        AMIWebView(viewModel: viewModel.webViewModel)
     }
 
     @ViewBuilder
@@ -38,9 +38,12 @@ struct ServiceView: View {
         webView
             // Hide Back button on Partner's view.
             .navigationBarBackButtonHidden(true)
-            .task(id: viewModel.webViewViewModel.rootUrl) {
+            .task(id: viewModel.webViewModel.rootUrl) {
                 // Load page now that all is ready.
-                viewModel.webViewViewModel.loadInitialPage()
+                viewModel.webViewModel.loadInitialPage()
+            }
+            .onAppear {
+                viewModel.trackAnalyticsScreenAccess()
             }
             // Install the permission dialog so it can be displayed above this subtree
             .requestPermissionDialog(presenter: viewModel.requestPermissionPresenter)

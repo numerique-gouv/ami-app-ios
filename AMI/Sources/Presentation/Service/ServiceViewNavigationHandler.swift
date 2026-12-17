@@ -87,7 +87,8 @@ final class ServiceViewNavigationHandler: WebViewNavigationHandler {
             fatalError("Promoted URLs in ServiceView shouldn't occur. (AppRoute: \(appRoute)")
         case let .externalUntrustedDomain(url):
             // Only reached when the user authorized leaving the trust zone.
-            viewModel?.webViewViewModel.loadInExternalBrowser(url: url)
+            viewModel?.webViewModel.loadInExternalBrowser(url: url)
+            viewModel?.trackAnalyticsUntrustedServiceAccess()
         default:
             // No special preparation needed for any destination.
             // Navigation to other domain URL is allowed in Service webview.

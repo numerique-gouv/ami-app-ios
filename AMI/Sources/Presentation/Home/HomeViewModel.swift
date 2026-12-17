@@ -20,14 +20,15 @@ class HomeViewModel: NSObject {
     // MARK: - Dependencies
 
     /// Dependencies received as parameters or built during initialisation.
-    let notificationManager: NotificationManager
-    let webViewViewModel: SwiftUIWebView.ViewModel
+    private let notificationManager: NotificationManager
+    private let webViewViewModel: SwiftUIWebView.ViewModel
     /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     var promotedUrls: PromotedUrlsFeature?
     /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
     /// The gate that decides whether a destination URL belongs to a trusted zone.
     let trustZoneGate: any TrustZoneGate
+    private let analyticsTracker: any AnalyticsTracker
 
     // MARK: - States
 
@@ -41,16 +42,24 @@ class HomeViewModel: NSObject {
     // Temporarily display back button when on OIDC page.
     var showBackButton = false
 
+    // MARK: - Exposed properties
+
+    var webViewModel: SwiftUIWebView.ViewModel {
+        webViewViewModel
+    }
+
     // MARK: - Init
 
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
          trustZoneGate: any TrustZoneGate,
-         notificationManager: NotificationManager) {
+         notificationManager: NotificationManager,
+         analyticsTracker: any AnalyticsTracker) {
         let navigationHandler = HomeViewNavigationHandler(rootUrl: rootUrl,
                                                           specialLinkHandler: specialLinkHandler,
-                                                          trustZoneGate: trustZoneGate)
+                                                          trustZoneGate: trustZoneGate,
+                                                          analyticsTracker: analyticsTracker)
         let userScripts = HomeUserScripts()
         let webViewViewModel = SwiftUIWebView.ViewModel(rootUrl: rootUrl,
                                                         websiteDataStore: websiteDataStore,
@@ -61,6 +70,7 @@ class HomeViewModel: NSObject {
         self.notificationManager = notificationManager
         self.specialLinkHandler = specialLinkHandler
         self.trustZoneGate = trustZoneGate
+        self.analyticsTracker = analyticsTracker
 
         super.init()
 
@@ -251,12 +261,26 @@ class HomeViewModel: NSObject {
 
     /// Builds the view model for the notifications settings panel.
     func makeSettingsViewModel() -> SettingsViewModel {
-        SettingsViewModel(notificationManager: notificationManager, notificationsSettingDidChangeAction: { newValue in
+        SettingsViewModel(notificationManager: notificationManager, analyticsTracker: analyticsTracker) { newValue in
             AppLog.viewModel.notice("\(AppLog.logHeader(self)) notificationsSettingDidChangeAction")
             Task { @MainActor in
                 await self.webViewViewModel.localStorageManager?.writeInLocalStorage(key: "notifications_enabled", value: "\(newValue)")
             }
-        })
+        }
+    }
+
+    // MARK: - Analytics
+
+    func trackAnalyticsScreenAccess() {
+        analyticsTracker.track(.homeScreenAppeared)
+    }
+
+    func trackAnalyticsTrustedServiceAccess() {
+        analyticsTracker.track(.trustedServiceLaunched)
+    }
+
+    func trackAnalyticsUntrustedServiceAccess() {
+        analyticsTracker.track(.untrustedServiceLaunched)
     }
 
     // MARK: - Helpers
@@ -279,11 +303,13 @@ class HomeViewModel: NSObject {
     /// navigation in the Home web view is cancelled and the destination is
     /// pushed as a Service instead.
     func setTrustedServiceDestination(destinationUrl: URL) {
+        trackAnalyticsTrustedServiceAccess()
         selectedDestination = ServiceLinkViewModel(destinationUrl: destinationUrl,
                                                    dataStore: webViewViewModel.configuration.websiteDataStore,
                                                    sourceUrl: webViewViewModel.webView?.url,
                                                    specialLinkHandler: specialLinkHandler,
-                                                   trustZoneGate: trustZoneGate) { [weak self] in
+                                                   trustZoneGate: trustZoneGate,
+                                                   analyticsTracker: analyticsTracker) { [weak self] in
             self?.backToAmiViewAction()
         }
     }

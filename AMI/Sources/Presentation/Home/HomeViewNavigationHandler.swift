@@ -17,14 +17,17 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
     let trustZoneGate: any TrustZoneGate
     /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     weak var promotedUrls: PromotedUrlsFeature?
+    private let analyticsTracker: any AnalyticsTracker
     weak var viewModel: HomeViewModel?
 
     init(rootUrl: URL,
          specialLinkHandler: any SpecialLinkProtocol,
-         trustZoneGate: any TrustZoneGate) {
+         trustZoneGate: any TrustZoneGate,
+         analyticsTracker: any AnalyticsTracker) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
         self.trustZoneGate = trustZoneGate
+        self.analyticsTracker = analyticsTracker
     }
 
     /// Returns the navigation type decided from the navigation action.
@@ -120,7 +123,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             return
         }
 
-        let webViewViewModel = viewModel.webViewViewModel
+        let webViewModel = viewModel.webViewModel
 
         switch destination {
         case let .promotedUrl(appRoute):
@@ -131,7 +134,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
                 // So, go back to the previous page.
                 Task {
                     try? await Task.sleep(for: .seconds(0.5))
-                    webViewViewModel.goBack()
+                    webViewModel.goBack()
                 }
             default:
                 break
@@ -143,7 +146,8 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             viewModel.setTrustedServiceDestination(destinationUrl: url)
         case let .externalUntrustedDomain(url):
             // Only reached when the user authorized leaving the trust zone.
-            viewModel.webViewViewModel.loadInExternalBrowser(url: url)
+            viewModel.webViewModel.loadInExternalBrowser(url: url)
+            viewModel.trackAnalyticsUntrustedServiceAccess()
         default:
             viewModel.showBackButton = false
         }

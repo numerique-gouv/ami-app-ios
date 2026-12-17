@@ -15,18 +15,28 @@ import WebKit
 class ServiceViewModel: NSObject {
     typealias BackToAmiViewAction = () -> Void
 
-    let webViewViewModel: SwiftUIWebView.ViewModel
+    private let webViewViewModel: SwiftUIWebView.ViewModel
     /// The presenter of the permission dialogs (e.g. leaving the trust zone).
     /// Installed by `ServiceView` via `requestPermissionDialog(presenter:)`
-    let requestPermissionPresenter = RequestPermissionPresenter()
+    private let _requestPermissionPresenter = RequestPermissionPresenter()
+    private let analyticsTracker: any AnalyticsTracker
     /// The action to call when the `back` button is tapped.
     var backToAmiViewAction: BackToAmiViewAction?
+
+    var webViewModel: SwiftUIWebView.ViewModel {
+        webViewViewModel
+    }
+
+    var requestPermissionPresenter: RequestPermissionPresenter {
+        _requestPermissionPresenter
+    }
 
     init(rootUrl: URL,
          websiteDataStore: WKWebsiteDataStore,
          refererUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
          trustZoneGate: any TrustZoneGate,
+         analyticsTracker: any AnalyticsTracker,
          backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
@@ -42,6 +52,7 @@ class ServiceViewModel: NSObject {
                                                         refererUrl: refererUrl,
                                                         initialUserScripts: userScripts)
         self.webViewViewModel = webViewViewModel
+        self.analyticsTracker = analyticsTracker
         self.backToAmiViewAction = backToAmiViewAction
 
         super.init()
@@ -71,5 +82,15 @@ class ServiceViewModel: NSObject {
         backToAmiViewAction?()
 
         return userPermission
+    }
+
+    // MARK: - Analytics
+
+    func trackAnalyticsScreenAccess() {
+        analyticsTracker.track(.serviceScreenAppeared)
+    }
+
+    func trackAnalyticsUntrustedServiceAccess() {
+        analyticsTracker.track(.untrustedServiceLaunched)
     }
 }
