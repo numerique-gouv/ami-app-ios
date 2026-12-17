@@ -12,15 +12,21 @@ import WebKit
 final class DefaultWebViewNavigationHandler: WebViewNavigationHandler {
     /// The root url of the webview.
     let rootUrl: URL
-    /// The promoted urls feature of the webview.
+    /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     var promotedUrls: PromotedUrlsFeature?
-    /// The
+    /// The handler to detect and activate special links.
     let specialLinkHandler: any SpecialLinkProtocol
+    /// The gate that decides whether a destination URL belongs to a trusted zone.
+    let trustZoneGate: any TrustZoneGate
 
-    init(rootUrl: URL, promotedUrls: PromotedUrlsFeature? = nil, specialLinkHandler: any SpecialLinkProtocol) {
+    init(rootUrl: URL,
+         promotedUrls: PromotedUrlsFeature? = nil,
+         specialLinkHandler: any SpecialLinkProtocol,
+         trustZoneGate: any TrustZoneGate) {
         self.rootUrl = rootUrl
         self.promotedUrls = promotedUrls
         self.specialLinkHandler = specialLinkHandler
+        self.trustZoneGate = trustZoneGate
     }
 
     /// Always authorize navigation to any destination.
@@ -35,4 +41,9 @@ final class DefaultWebViewNavigationHandler: WebViewNavigationHandler {
 
     /// Called before starting the navigation to destination.
     func prepareNavigation(to destination: WebViewNavigationType) {}
+
+    /// By default, refuse navigation outside trust zone.
+    func authorizeLeavingTrustZone() async -> RequestedPermissionState {
+        .denied
+    }
 }

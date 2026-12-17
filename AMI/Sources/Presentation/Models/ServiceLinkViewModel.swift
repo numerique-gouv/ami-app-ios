@@ -16,6 +16,7 @@ struct ServiceLinkViewModel {
     private let destinationUrl: URL
     private let dataStore: WKWebsiteDataStore
     private let sourceUrl: URL?
+    /// The handler to detect and activate special links.
     private let specialLinkHandler: any SpecialLinkProtocol
 
     let model: ServiceViewModel
@@ -24,6 +25,7 @@ struct ServiceLinkViewModel {
          dataStore: WKWebsiteDataStore,
          sourceUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
+         trustZoneGate: any TrustZoneGate,
          destinationViewDismissedAction: DismissedAction?) {
         self.destinationUrl = destinationUrl
         self.dataStore = dataStore
@@ -34,6 +36,7 @@ struct ServiceLinkViewModel {
                                  websiteDataStore: dataStore,
                                  refererUrl: sourceUrl,
                                  specialLinkHandler: specialLinkHandler,
+                                 trustZoneGate: trustZoneGate,
                                  backToAmiViewAction: destinationViewDismissedAction)
     }
 }

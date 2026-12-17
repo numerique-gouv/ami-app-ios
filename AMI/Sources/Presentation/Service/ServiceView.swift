@@ -42,6 +42,8 @@ struct ServiceView: View {
                 // Load page now that all is ready.
                 viewModel.webViewViewModel.loadInitialPage()
             }
+            // Install the permission dialog so it can be displayed above this subtree
+            .requestPermissionDialog(presenter: viewModel.requestPermissionPresenter)
     }
 }
 
