@@ -296,11 +296,17 @@ class HomeViewModel: NSObject {
     /// Asks the user, via the permission dialog, whether to open an
     /// untrusted destination in the external browser.
     func authorizeLeavingTrustZone() async -> RequestedPermissionState {
-        await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
-                                                           title: AMIL10n.exitTrustZoneDialogTitle,
-                                                           message: AMIL10n.exitTrustZoneDialogMessage,
-                                                           allowButtonLabel: AMIL10n.commonContinue,
-                                                           declineButtonLabel: AMIL10n.commonCancel)
+        let userPermission = await requestPermissionPresenter.requestPermission(icon: Asset.Images.exitTrustZoneIcon.swiftUIImage,
+                                                                                title: AMIL10n.exitTrustZoneDialogTitle,
+                                                                                message: AMIL10n.exitTrustZoneDialogMessage,
+                                                                                allowButtonLabel: AMIL10n.commonContinue,
+                                                                                declineButtonLabel: AMIL10n.commonCancel)
+
+        // An authentication view could have been displayed.
+        // Call `backToAmiViewAction()` to reset to avoid returning to a blank screen.
+        backToAmiViewAction()
+
+        return userPermission
     }
 
     /// The action to execute when the user comes back to this view.
