@@ -120,7 +120,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             return
         }
 
-        let webViewViewModel = viewModel.webViewViewModel
+        let webViewModel = viewModel.webViewModel
 
         switch destination {
         case let .promotedUrl(appRoute):
@@ -131,7 +131,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
                 // So, go back to the previous page.
                 Task {
                     try? await Task.sleep(for: .seconds(0.5))
-                    webViewViewModel.goBack()
+                    webViewModel.goBack()
                 }
             default:
                 break
@@ -143,7 +143,7 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
             viewModel.setTrustedServiceDestination(destinationUrl: url)
         case let .externalUntrustedDomain(url):
             // Only reached when the user authorized leaving the trust zone.
-            viewModel.webViewViewModel.loadInExternalBrowser(url: url)
+            viewModel.webViewModel.loadInExternalBrowser(url: url)
         default:
             viewModel.showBackButton = false
         }

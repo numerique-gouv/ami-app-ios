@@ -12,16 +12,25 @@ import WebKit
 @MainActor
 @Observable
 class ReviewAppsListViewModel: NSObject {
-    let rootUrl = Config.shared.BASE_URL // This root URL is always the same. No need to make it a parameter.
-    let websiteDataStore: WKWebsiteDataStore
+    private let rootUrl = Config.shared.BASE_URL // This root URL is always the same. No need to make it a parameter.
+    private let websiteDataStore: WKWebsiteDataStore
     /// The handler to detect and activate special links.
-    let specialLinkHandler: any SpecialLinkProtocol
+    private let specialLinkHandler: any SpecialLinkProtocol
     /// The gate that decides whether a destination URL belongs to a trusted zone.
-    let trustZoneGate: any TrustZoneGate
-    let notificationManager: NotificationManager
-    var reviewApps: [ReviewApp] = []
+    private let trustZoneGate: any TrustZoneGate
+    private let notificationManager: NotificationManager
+    private var _reviewApps: [ReviewApp] = []
 
-    var selectedReviewAppViewModel: HomeViewModel?
+    private var _selectedReviewAppViewModel: HomeViewModel?
+
+    var reviewApps: [ReviewApp] {
+        _reviewApps
+    }
+
+    var selectedReviewAppViewModel: HomeViewModel? {
+        get { _selectedReviewAppViewModel }
+        set { _selectedReviewAppViewModel = newValue }
+    }
 
     init(websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
@@ -54,7 +63,7 @@ class ReviewAppsListViewModel: NSObject {
         let (data, _) = try await URLSession.shared.data(for: request)
         let decoder = JSONDecoder()
         let body = try decoder.decode([ReviewApp].self, from: data)
-        reviewApps = body
+        _reviewApps = body
     }
 }
 
@@ -69,20 +78,20 @@ extension ReviewAppsListViewModel: NotificationEventHandler {
         // Call action only if the host of the application URL of the notification payload matches the base domain.
         if let targetApplicationUrl = try? event.decodePayload(as: NotificationEventPayload.self)?.applicationUrl,
            // Get the targeted review app.
-           let reviewAppModel = await reviewApps.first(where: { $0.url.host() == targetApplicationUrl.host() }) {
+           let reviewAppModel = await _reviewApps.first(where: { $0.url.host() == targetApplicationUrl.host() }) {
             // Activate the target review app if it is not the active one.
-            if await reviewAppModel.url != selectedReviewAppViewModel?.webViewViewModel.rootUrl {
+            if await reviewAppModel.url != _selectedReviewAppViewModel?.webViewModel.rootUrl {
                 Task { @MainActor in
-                    selectedReviewAppViewModel = nil
+                    _selectedReviewAppViewModel = nil
                     // wait for the pop animation to finish.
                     try? await Task.sleep(for: .milliseconds(400))
                     selectReviewApp(reviewApp: reviewAppModel)
                     // wait for the page to load before navigating to Notifications screen.
                     try? await Task.sleep(for: .milliseconds(1000))
-                    selectedReviewAppViewModel?.handleIncomingUrl(url: targetApplicationUrl)
+                    _selectedReviewAppViewModel?.handleIncomingUrl(url: targetApplicationUrl)
                 }
             } else {
-                await selectedReviewAppViewModel?.handleIncomingUrl(url: targetApplicationUrl)
+                await _selectedReviewAppViewModel?.handleIncomingUrl(url: targetApplicationUrl)
             }
         } else {
             AppLog.viewModel.warning("\(AppLog.logHeader(self)) Unable to handle incoming notification event:\t\(event)")

@@ -35,14 +35,14 @@ struct HomeView: View {
 
     @ViewBuilder
     private var webView: AMIWebView {
-        AMIWebView(viewModel: viewModel.webViewViewModel)
+        AMIWebView(viewModel: viewModel.webViewModel)
     }
 
     // Temporarily display back button when on OIDC page.
     @ViewBuilder
     private var backButton: some View {
         Button {
-            viewModel.webViewViewModel.goBackToRootUrl()
+            viewModel.webViewModel.goBackToRootUrl()
         } label: {
             Label(AMIL10n.amiTitle, systemImage: "arrowtriangle.left.fill")
                 .bold()

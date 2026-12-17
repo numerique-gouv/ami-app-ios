@@ -20,8 +20,8 @@ class HomeViewModel: NSObject {
     // MARK: - Dependencies
 
     /// Dependencies received as parameters or built during initialisation.
-    let notificationManager: NotificationManager
-    let webViewViewModel: SwiftUIWebView.ViewModel
+    private let notificationManager: NotificationManager
+    private let webViewViewModel: SwiftUIWebView.ViewModel
     /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     var promotedUrls: PromotedUrlsFeature?
     /// The handler to detect and activate special links.
@@ -40,6 +40,12 @@ class HomeViewModel: NSObject {
     let requestPermissionPresenter = RequestPermissionPresenter()
     // Temporarily display back button when on OIDC page.
     var showBackButton = false
+
+    // MARK: - Exposed properties
+
+    var webViewModel: SwiftUIWebView.ViewModel {
+        webViewViewModel
+    }
 
     // MARK: - Init
 
