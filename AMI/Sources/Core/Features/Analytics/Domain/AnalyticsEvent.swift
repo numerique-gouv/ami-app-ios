@@ -13,6 +13,21 @@ enum AnalyticsEvent: Sendable {
     // - action: String
     // - name: String?
     // - value: String?
-    case homePageDisplayed
-    case serviceLaunched
+    case homeScreenAppeared
+    case serviceScreenAppeared
+    case notificationSettingsAppeared
+    case trustedServiceLaunched
+    case untrustedServiceLaunched
+}
+
+extension AnalyticsEvent {
+    var screenName: String {
+        switch self {
+        case .homeScreenAppeared: "Home"
+        case .serviceScreenAppeared: "Service"
+        case .notificationSettingsAppeared: "Settings"
+        case .trustedServiceLaunched: "trustedService"
+        case .untrustedServiceLaunched: "untrustedService"
+        }
+    }
 }
