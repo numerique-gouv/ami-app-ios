@@ -83,7 +83,8 @@ enum DependencyContainer {
                                               websiteDataStore: commonWebsiteDataStore,
                                               specialLinkHandler: specialLinkHandler,
                                               trustZoneGate: trustZoneGate,
-                                              notificationManager: notificationManager)
+                                              notificationManager: notificationManager,
+                                              analyticsTracker: analyticsTracker)
             return RootViewModel(viewModel: homeViewModel,
                                  eventsSource: notificationEventObserverFeature.makeEventsSource())
         }
