@@ -28,6 +28,7 @@ class HomeViewModel: NSObject {
     let specialLinkHandler: any SpecialLinkProtocol
     /// The gate that decides whether a destination URL belongs to a trusted zone.
     let trustZoneGate: any TrustZoneGate
+    private let analyticsTracker: any AnalyticsTracker
 
     // MARK: - States
 
@@ -53,10 +54,12 @@ class HomeViewModel: NSObject {
          websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
          trustZoneGate: any TrustZoneGate,
-         notificationManager: NotificationManager) {
+         notificationManager: NotificationManager,
+         analyticsTracker: any AnalyticsTracker) {
         let navigationHandler = HomeViewNavigationHandler(rootUrl: rootUrl,
                                                           specialLinkHandler: specialLinkHandler,
-                                                          trustZoneGate: trustZoneGate)
+                                                          trustZoneGate: trustZoneGate,
+                                                          analyticsTracker: analyticsTracker)
         let userScripts = HomeUserScripts()
         let webViewViewModel = SwiftUIWebView.ViewModel(rootUrl: rootUrl,
                                                         websiteDataStore: websiteDataStore,
@@ -67,6 +70,7 @@ class HomeViewModel: NSObject {
         self.notificationManager = notificationManager
         self.specialLinkHandler = specialLinkHandler
         self.trustZoneGate = trustZoneGate
+        self.analyticsTracker = analyticsTracker
 
         super.init()
 
@@ -257,7 +261,7 @@ class HomeViewModel: NSObject {
 
     /// Builds the view model for the notifications settings panel.
     func makeSettingsViewModel() -> SettingsViewModel {
-        SettingsViewModel(notificationManager: notificationManager, notificationsSettingDidChangeAction: { newValue in
+        SettingsViewModel(notificationManager: notificationManager, analyticsTracker: analyticsTracker) { newValue in
             AppLog.viewModel.notice("\(AppLog.logHeader(self)) notificationsSettingDidChangeAction")
             Task { @MainActor in
                 await self.webViewViewModel.localStorageManager?.writeInLocalStorage(key: "notifications_enabled", value: "\(newValue)")
@@ -289,7 +293,8 @@ class HomeViewModel: NSObject {
                                                    dataStore: webViewViewModel.configuration.websiteDataStore,
                                                    sourceUrl: webViewViewModel.webView?.url,
                                                    specialLinkHandler: specialLinkHandler,
-                                                   trustZoneGate: trustZoneGate) { [weak self] in
+                                                   trustZoneGate: trustZoneGate,
+                                                   analyticsTracker: analyticsTracker) { [weak self] in
             self?.backToAmiViewAction()
         }
     }

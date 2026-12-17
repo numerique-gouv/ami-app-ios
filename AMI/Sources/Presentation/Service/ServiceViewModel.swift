@@ -19,6 +19,7 @@ class ServiceViewModel: NSObject {
     /// The presenter of the permission dialogs (e.g. leaving the trust zone).
     /// Installed by `ServiceView` via `requestPermissionDialog(presenter:)`
     private let _requestPermissionPresenter = RequestPermissionPresenter()
+    private let analyticsTracker: any AnalyticsTracker
     /// The action to call when the `back` button is tapped.
     var backToAmiViewAction: BackToAmiViewAction?
 
@@ -35,6 +36,7 @@ class ServiceViewModel: NSObject {
          refererUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
          trustZoneGate: any TrustZoneGate,
+         analyticsTracker: any AnalyticsTracker,
          backToAmiViewAction: BackToAmiViewAction?) {
         // Assign first to local variable to be able to use it to instantiate `settingsViewViewModel` without referencing `self`.
         let navigationHandler = ServiceViewNavigationHandler(rootUrl: rootUrl,
@@ -50,6 +52,7 @@ class ServiceViewModel: NSObject {
                                                         refererUrl: refererUrl,
                                                         initialUserScripts: userScripts)
         self.webViewViewModel = webViewViewModel
+        self.analyticsTracker = analyticsTracker
         self.backToAmiViewAction = backToAmiViewAction
 
         super.init()

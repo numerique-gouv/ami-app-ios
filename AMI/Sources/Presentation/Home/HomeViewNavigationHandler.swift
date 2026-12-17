@@ -17,14 +17,17 @@ final class HomeViewNavigationHandler: WebViewNavigationHandler {
     let trustZoneGate: any TrustZoneGate
     /// The feature to handle navigation to URL destinations implemented as a native SwiftUI view.
     weak var promotedUrls: PromotedUrlsFeature?
+    private let analyticsTracker: any AnalyticsTracker
     weak var viewModel: HomeViewModel?
 
     init(rootUrl: URL,
          specialLinkHandler: any SpecialLinkProtocol,
-         trustZoneGate: any TrustZoneGate) {
+         trustZoneGate: any TrustZoneGate,
+         analyticsTracker: any AnalyticsTracker) {
         self.rootUrl = rootUrl
         self.specialLinkHandler = specialLinkHandler
         self.trustZoneGate = trustZoneGate
+        self.analyticsTracker = analyticsTracker
     }
 
     /// Returns the navigation type decided from the navigation action.

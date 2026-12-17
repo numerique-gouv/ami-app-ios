@@ -26,6 +26,7 @@ struct ServiceLinkViewModel {
          sourceUrl: URL? = nil,
          specialLinkHandler: any SpecialLinkProtocol,
          trustZoneGate: any TrustZoneGate,
+         analyticsTracker: any AnalyticsTracker,
          destinationViewDismissedAction: DismissedAction?) {
         self.destinationUrl = destinationUrl
         self.dataStore = dataStore
@@ -37,6 +38,7 @@ struct ServiceLinkViewModel {
                                  refererUrl: sourceUrl,
                                  specialLinkHandler: specialLinkHandler,
                                  trustZoneGate: trustZoneGate,
+                                 analyticsTracker: analyticsTracker,
                                  backToAmiViewAction: destinationViewDismissedAction)
     }
 }

@@ -28,6 +28,8 @@ enum DependencyContainer {
     private static let trustZoneGate = TrustZoneFeature(repository: TrustZoneDataModule.makeRepository(url: Config.shared.BASE_URL.appendingPathComponent("api-utils/trusted_urls"),
                                                                                                        session: sessionManager.session))
 
+    private static let analyticsTracker = MatomoAnalyticsTracker(siteID: Secrets.publicMatomoSiteId, baseURL: URL(string: Secrets.publicMatomoUrl)!)
+
     /// ViewModel used by `SwiftUIWebView` preview in Xcode.
     static func makeSimulatorPreviewSwiftUIWebViewModel() -> SwiftUIWebView.ViewModel {
         let rootUrl = URL(string: "https://numerique.gouv.fr")!
@@ -55,20 +57,23 @@ enum DependencyContainer {
                       websiteDataStore: .nonPersistent(),
                       specialLinkHandler: specialLinkHandler,
                       trustZoneGate: trustZoneGate,
-                      notificationManager: notificationManager)
+                      notificationManager: notificationManager,
+                      analyticsTracker: analyticsTracker)
     }
 
     static func makePreviewServiceViewModel() -> ServiceViewModel {
         ServiceViewModel(rootUrl: URL(string: "https://numerique.gouv.fr")!,
                          websiteDataStore: .nonPersistent(),
                          specialLinkHandler: specialLinkHandler,
-                         trustZoneGate: trustZoneGate) {
+                         trustZoneGate: trustZoneGate,
+                         analyticsTracker: analyticsTracker) {
             AppLog.viewModel.log("\(AppLog.logHeader()) Back to home called")
         }
     }
 
     static func makePreviewSettingsViewModel() -> SettingsViewModel {
-        SettingsViewModel(notificationManager: notificationManager)
+        SettingsViewModel(notificationManager: notificationManager,
+                          analyticsTracker: analyticsTracker)
     }
 
     #if IS_AMI_PRODUCTION || IS_AMI_PREPRODUCTION
@@ -89,7 +94,8 @@ enum DependencyContainer {
             let reviewAppsListViewModel = ReviewAppsListViewModel(websiteDataStore: commonWebsiteDataStore,
                                                                   specialLinkHandler: specialLinkHandler,
                                                                   trustZoneGate: trustZoneGate,
-                                                                  notificationManager: notificationManager)
+                                                                  notificationManager: notificationManager,
+                                                                  analyticsTracker: analyticsTracker)
             return RootViewModel(viewModel: reviewAppsListViewModel,
                                  eventsSource: notificationEventObserverFeature.makeEventsSource())
         }
@@ -98,7 +104,8 @@ enum DependencyContainer {
             ReviewAppsListViewModel(websiteDataStore: .nonPersistent(),
                                     specialLinkHandler: specialLinkHandler,
                                     trustZoneGate: trustZoneGate,
-                                    notificationManager: notificationManager)
+                                    notificationManager: notificationManager,
+                                    analyticsTracker: analyticsTracker)
         }
 
     #endif

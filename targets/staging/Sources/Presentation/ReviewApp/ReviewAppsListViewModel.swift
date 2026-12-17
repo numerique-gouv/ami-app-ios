@@ -19,6 +19,7 @@ class ReviewAppsListViewModel: NSObject {
     /// The gate that decides whether a destination URL belongs to a trusted zone.
     private let trustZoneGate: any TrustZoneGate
     private let notificationManager: NotificationManager
+    private let analyticsTracker: any AnalyticsTracker
     private var _reviewApps: [ReviewApp] = []
 
     private var _selectedReviewAppViewModel: HomeViewModel?
@@ -35,11 +36,13 @@ class ReviewAppsListViewModel: NSObject {
     init(websiteDataStore: WKWebsiteDataStore,
          specialLinkHandler: any SpecialLinkProtocol,
          trustZoneGate: any TrustZoneGate,
-         notificationManager: NotificationManager) {
+         notificationManager: NotificationManager,
+         analyticsTracker: any AnalyticsTracker) {
         self.websiteDataStore = websiteDataStore
         self.specialLinkHandler = specialLinkHandler
         self.trustZoneGate = trustZoneGate
         self.notificationManager = notificationManager
+        self.analyticsTracker = analyticsTracker
         super.init()
 
         Task {
@@ -52,7 +55,8 @@ class ReviewAppsListViewModel: NSObject {
                                                    websiteDataStore: websiteDataStore,
                                                    specialLinkHandler: specialLinkHandler,
                                                    trustZoneGate: trustZoneGate,
-                                                   notificationManager: notificationManager)
+                                                   notificationManager: notificationManager,
+                                                   analyticsTracker: analyticsTracker)
     }
 
     func fetchReviewApps() async throws {
